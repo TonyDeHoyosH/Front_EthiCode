@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T00:00:00-06:00",
+  "title": "Design System: ETHI-CODE",
+  "extensions": {
+    "colorMeta": {
+      "blue": { "role": "primary", "displayName": "Institutional blue" },
+      "yellow": { "role": "secondary", "displayName": "Warm yellow" },
+      "canvas": { "role": "neutral", "displayName": "Pale classroom canvas" }
+    },
+    "shadows": [
+      { "name": "code-preview", "value": "0 14px 30px #09245030", "purpose": "Decorative code preview." },
+      { "name": "toast", "value": "0 8px 28px #14263c30", "purpose": "Transient feedback." },
+      { "name": "ethi-trigger", "value": "0 5px 20px #17264018", "purpose": "Floating assistance trigger." },
+      { "name": "ethi-popover", "value": "0 14px 45px #17264025", "purpose": "Floating assistance content." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(.16,1,.3,1)", "purpose": "Button transform easing." },
+      { "name": "button-feedback", "value": "0.18s", "purpose": "Button background and transform." },
+      { "name": "progress", "value": "0.5s", "purpose": "Progress width change." }
+    ],
+    "breakpoints": [
+      { "name": "wide-min", "value": "1600px" },
+      { "name": "compact-desktop-max", "value": "1200px" },
+      { "name": "drawer-max", "value": "900px" },
+      { "name": "mobile-max", "value": "600px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action, with visible keyboard focus and reduced-motion support.",
+      "html": "<button class=\"primary\">Continuar actividad</button>",
+      "css": ".primary{font:600 14px Montserrat,Arial,sans-serif;line-height:1.6;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--blue,#1854af);padding:10px 16px;background:var(--blue,#1854af);color:white;border-radius:8px;cursor:pointer;transition:background .18s,transform .18s var(--ease,cubic-bezier(.16,1,.3,1))}.primary:hover{background:var(--deep,#103d82);transform:translateY(-1px)}.primary:active{transform:translateY(0)}.primary:focus-visible{outline:3px solid var(--blue,#1854af);outline-offset:4px}.primary:disabled{cursor:not-allowed;opacity:.5;transform:none}@media(prefers-reduced-motion:reduce){.primary{transition:none}}"
+    }
+  ],
+  "narrative": {
+    "overview": "Institutional blue, warm yellow, Montserrat, pale canvas, white working surfaces and original ETHI assets follow the established U2 identity. Source-code extraction only; browser rendering and visual accessibility verification remain pending.",
+    "keyCharacteristics": ["Clear actions", "Compact metadata", "Restrained borders", "Empathetic ETHI accompaniment"],
+    "rules": [],
+    "dos": ["Preserve original user-provided logo and mascot with their aspect ratios.", "Retain visible keyboard focus and reduced-motion support."],
+    "donts": ["Do not introduce decorative shaders or scroll effects into the working classroom.", "Do not treat source extraction as rendered visual approval."]
+  }
+}

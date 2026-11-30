@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.taste-skill/
+.agents/
+.codex/
+*.log
+coverage/
+.DS_Store
+Thumbs.db
+*.pem
+*.key
