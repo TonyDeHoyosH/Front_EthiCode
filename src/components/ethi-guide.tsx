@@ -1,19 +1,19 @@
 'use client';
 import {useEffect,useState,useRef} from 'react';
 import {Lightbulb,X,ChevronRight,BookOpen,RotateCcw} from 'lucide-react';
-import type {Role} from '../lib/demo';
+import type {Role} from '../lib/types';
 const tutorial={
- student:[['Tu aula de ética','Soy ETHI. Te acompaño a analizar decisiones sobre privacidad y software. En esta demostración, tu avance se guarda en este navegador.'],['Encuentra tu siguiente actividad','En Inicio puedes continuar un ejercicio. En Mis clases encontrarás tus lecturas, cuestionarios y ejercicios de código.'],['Piensa antes de responder','Abre una actividad y lee el escenario. Si necesitas ayuda, usa Pedir una pista: empezaremos con una pregunta y avanzaremos poco a poco.'],['Revisa tu aprendizaje','Dentro de cada clase, Progreso muestra entregas, calificaciones e insignias. También puedes descargar tu reporte en PDF.'],['Las fuentes están a tu alcance','Normativas se puede consultar sin cuenta. Puedes volver a ver este recorrido desde mi botón de ayuda.']],
+ student:[['Tu aula de ética','Soy ETHI. Te acompaño a analizar decisiones sobre privacidad y software. Tu avance se guarda en tu cuenta al completar o enviar una actividad.'],['Encuentra tu siguiente actividad','En Inicio puedes continuar un ejercicio. En Mis clases encontrarás tus lecturas, cuestionarios y ejercicios de código.'],['Piensa antes de responder','Abre una actividad y lee el escenario. Si necesitas ayuda, usa Pedir una pista: empezaremos con una pregunta y avanzaremos poco a poco.'],['Revisa tu aprendizaje','Dentro de cada clase, Progreso muestra entregas, calificaciones e insignias. También puedes descargar tu reporte en PDF.'],['Las fuentes están a tu alcance','Normativas se puede consultar sin cuenta. Puedes volver a ver este recorrido desde mi botón de ayuda.']],
  teacher:[['Tu espacio docente','Soy ETHI. Te ayudo a ubicar las herramientas para acompañar a tus estudiantes.'],['Organiza tu clase','Crea una clase y comparte su código. En Personas puedes buscar estudiantes por nombre o matrícula.'],['Prepara las actividades','Mi contenido permite crear lecturas, cuestionarios y ejercicios. Configura el puntaje e intentos y publica el material.'],['Acompaña cada entrega','En Progreso consulta las respuestas, califica y otorga insignias. El alumno verá su resultado y podrá descargar el reporte.']],
- admin:[['Administración del aula','Soy ETHI. Desde Administración puedes revisar el estado local de las cuentas de esta demostración.'],['Revisa el contexto','Las clases, contenidos y reportes se consultan desde la navegación lateral. La autorización real se implementará en el servidor.']]
+ admin:[['Administración del aula','Soy ETHI. Desde Administración puedes gestionar las cuentas, normativas y solicitudes de privacidad.'],['Revisa el contexto','Las clases, contenidos y reportes se consultan desde la navegación lateral. Cada cuenta accede a las funciones autorizadas por el servidor.']]
 };
 const hints=['Identifica qué datos personales entran al fragmento y a qué destino se envían.','Pregunta si ese destino necesita todos esos datos para cumplir su finalidad. ¿Quién podría leerlos después?','Revisa especialmente registros, contraseñas y tokens. Explica qué dato eliminarías del flujo y por qué.'];
-export default function EthiGuide({role,activityKey,enabled}:{role:Role;activityKey?:string;enabled:boolean}){
+export default function EthiGuide({role,userId,activityKey,enabled}:{role:Role;userId:string;activityKey?:string;enabled:boolean}){
  const [open,setOpen]=useState(false),[step,setStep]=useState(0),[mode,setMode]=useState<'tour'|'help'>('tour'),[hint,setHint]=useState(0);const closeRef=useRef<HTMLButtonElement>(null);const triggerRef=useRef<HTMLButtonElement>(null);
- useEffect(()=>{if(!enabled)return;try{if(!localStorage.getItem(`ethicode-tour-${role}`)){setStep(0);setMode('tour');setOpen(true);}}catch{/* The tour remains available manually. */}},[role,enabled]);
+ useEffect(()=>{if(!enabled)return;try{if(!localStorage.getItem(`ethicode-tour-${userId}-${role}`)){setStep(0);setMode('tour');setOpen(true);}}catch{/* The tour remains available manually. */}},[role,userId,enabled]);
  useEffect(()=>setHint(0),[activityKey]);
  useEffect(()=>{if(open)closeRef.current?.focus();},[open]);
- function close(){if(mode==='tour')try{localStorage.setItem(`ethicode-tour-${role}`,'seen');}catch{}setOpen(false);triggerRef.current?.focus();}
+ function close(){if(mode==='tour')try{localStorage.setItem(`ethicode-tour-${userId}-${role}`,'seen');}catch{}setOpen(false);triggerRef.current?.focus();}
  useEffect(()=>{if(!open)return;const listener=(e:KeyboardEvent)=>{if(e.key==='Escape'){close();}};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener);});
  if(!enabled)return null;
  const steps=tutorial[role];
