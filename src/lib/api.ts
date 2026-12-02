@@ -29,7 +29,7 @@ export class EthicodeApi {
         if (!this.refresh) this.refresh = this.session().finally(() => { this.refresh = null; });
         await this.refresh; return this.request<T>(path, { ...options, retryCsrf: false });
       }
-      if (response.status === 401 && !['/auth/login', '/me/change-password'].includes(path)) { this.clearSession(); this.onUnauthorized?.(); }
+      if (response.status === 401 && !['/auth/login', '/auth/session', '/me/change-password'].includes(path)) { this.clearSession(); this.onUnauthorized?.(); }
       throw new ApiError(response.status, data?.code ?? 'HTTP_ERROR', data?.message ?? 'El servidor no pudo completar la solicitud. Verifica la configuración del backend.', data?.details ?? [], data?.requestId ?? '', response.headers.has('Retry-After') ? Number(response.headers.get('Retry-After')) : undefined);
     }
     if (response.status !== 204 && data === undefined) throw new ApiError(502, 'INVALID_RESPONSE', 'La API no devolvió JSON. Verifica el proxy /api/v1 y la dirección del backend.');
