@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, GraduationCap, ShieldCheck, Users } from 'lucide-react';
 import { api } from '../lib/api';
 import { DEFAULT_LEGAL_DOCUMENTS } from '../lib/legal';
-import type { LegalDocument, User } from '../lib/types';
+import type { LegalDocument, PublicRole, User } from '../lib/types';
 import { Field, SubmitForm, useResource, text } from './api-ui';
 
 export function LegalText({ documents, expandFirst = true }: { documents: LegalDocument[]; expandFirst?: boolean }) {
@@ -71,6 +71,7 @@ export function Auth({
   mode?: string;
 }) {
   const [mode, setMode] = useState(initial);
+  const [role, setRole] = useState<PublicRole>('student');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [checkEmailNotice, setCheckEmailNotice] = useState('');
@@ -139,7 +140,8 @@ export function Auth({
                 name: text(f, 'name'),
                 email,
                 password: String(f.get('password')),
-                ...(number && email.toLowerCase().endsWith('@ids.upchiapas.edu.mx')
+                role,
+                ...(role === 'student' && number && email.toLowerCase().endsWith('@ids.upchiapas.edu.mx')
                   ? { studentNumber: number }
                   : {}),
                 acceptedDocumentIds,
@@ -193,10 +195,40 @@ export function Auth({
 
           {mode === 'register' && (
             <>
-              <p className="meta">
-                El registro público crea una cuenta de estudiante. Si eres docente, un administrador asignará tu rol
-                desde Administración.
-              </p>
+              <fieldset className="role-selector">
+                <legend>Tipo de cuenta</legend>
+                <div className="role-options">
+                  <label className={`role-card ${role === 'student' ? 'selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name="role"
+                      value="student"
+                      checked={role === 'student'}
+                      onChange={() => setRole('student')}
+                    />
+                    <GraduationCap size={20} aria-hidden="true" />
+                    <span>
+                      <strong>Alumno</strong>
+                      <span className="meta">Únete a clases con código, responde cuestionarios y revisa avisos.</span>
+                    </span>
+                  </label>
+
+                  <label className={`role-card ${role === 'teacher' ? 'selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name="role"
+                      value="teacher"
+                      checked={role === 'teacher'}
+                      onChange={() => setRole('teacher')}
+                    />
+                    <Users size={20} aria-hidden="true" />
+                    <span>
+                      <strong>Maestro</strong>
+                      <span className="meta">Crea clases, diseña cuestionarios y publica anuncios con enlaces.</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
               <Field label="Nombre completo" name="name" autoComplete="name" maxLength={200} required />
             </>
           )}
@@ -230,7 +262,7 @@ export function Auth({
 
           {mode === 'register' && (
             <>
-              {email.toLowerCase().endsWith('@ids.upchiapas.edu.mx') && (
+              {role === 'student' && email.toLowerCase().endsWith('@ids.upchiapas.edu.mx') && (
                 <Field
                   label="Matrícula institucional (opcional)"
                   name="studentNumber"

@@ -1,4 +1,5 @@
 export type Role = 'student' | 'teacher' | 'admin';
+export type PublicRole = 'student' | 'teacher';
 export type Page<T> = { items: T[]; page: number; pageSize: number; total: number };
 
 export type User = {
@@ -108,4 +109,105 @@ export type Dashboard = {
   upcoming: { assignmentId: string; classId: string; className: string; title: string; type: ContentType; opensAt: string | null; dueAt: string | null }[];
   recentAwards: { awardId: string; classId: string; badgeName: string; iconKey: IconKey; awardedAt: string }[];
   pendingReviews: { attemptId: string; assignmentId: string; classId: string; title: string; studentName: string; status: string; reviewRequested: boolean; submittedAt: string | null }[];
+};
+
+export type ActivityKind = 'quiz' | 'announcement';
+export type ActivityLink = { label: string; url: string };
+
+export type QuizQuestion =
+  | {
+      id: string;
+      type: 'single_choice';
+      prompt: string;
+      points?: number;
+      options: { id: string; text: string }[];
+      hint?: string;
+      correctOptionId?: string;
+      explanation?: string;
+    }
+  | {
+      id: string;
+      type: 'code_choice';
+      language: 'code' | 'pseudocode';
+      snippet: string;
+      prompt: string;
+      points?: number;
+      options: { id: string; text: string }[];
+      hint?: string;
+      correctOptionId?: string;
+      explanation?: string;
+    };
+
+export type ActivityInput =
+  | {
+      type: 'announcement';
+      title: string;
+      body: string;
+      links?: ActivityLink[];
+      status?: 'published' | 'draft';
+    }
+  | {
+      type: 'quiz';
+      title: string;
+      description?: string;
+      dueAt?: string | null;
+      maxAttempts?: number | null;
+      passingScore?: number;
+      status?: 'published' | 'draft';
+      questions: QuizQuestion[];
+    };
+
+export type ActivitySummary = {
+  id: string;
+  classId: string;
+  type: ActivityKind;
+  title: string;
+  description?: string;
+  status: 'published' | 'draft' | 'archived';
+  dueAt?: string | null;
+  questionCount?: number;
+  readAt?: string | null;
+  score?: number | null;
+  passed?: boolean | null;
+  createdAt: string;
+};
+
+export type ActivityDetail = ActivitySummary & {
+  body?: string;
+  links?: ActivityLink[];
+  passingScore?: number;
+  maxAttempts?: number | null;
+  questions?: QuizQuestion[];
+};
+
+export type CheckAnswerResult = {
+  questionId: string;
+  correct: boolean;
+  correctOptionId: string;
+  explanation?: string;
+};
+
+export type AttemptResult = {
+  id: string;
+  activityId: string;
+  student: { id: string; name: string };
+  score: number;
+  passed: boolean;
+  submittedAt: string;
+  feedback: {
+    questionId: string;
+    selectedOptionId: string;
+    correctOptionId: string;
+    correct: boolean;
+    pointsEarned: number;
+    pointsPossible: number;
+    explanation?: string;
+  }[];
+};
+
+export type StudentResultSummary = {
+  student: { id: string; name: string; email: string; studentNumber: string | null };
+  score: number | null;
+  passed: boolean | null;
+  submittedAt: string | null;
 };

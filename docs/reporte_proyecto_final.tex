@@ -1,0 +1,626 @@
+\documentclass[11pt,letterpaper]{article}
+
+% -------------------------------------------------------------------------
+% CODIFICACION (pdflatex -- 100% compatible con Overleaf y MiKTeX)
+% -------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+
+% -------------------------------------------------------------------------
+% FUENTE: Helvetica/Arial (sans-serif como en la plantilla oficial)
+% -------------------------------------------------------------------------
+\usepackage[scaled=0.98]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% -------------------------------------------------------------------------
+% GEOMETRIA -- Replica exacta de margenes de la plantilla UP Chiapas
+% -------------------------------------------------------------------------
+\usepackage[
+  top=3.5cm,
+  bottom=2.54cm,
+  left=2.54cm,
+  right=2.54cm,
+  headheight=2.4cm,
+  headsep=0.4cm
+]{geometry}
+
+% -------------------------------------------------------------------------
+% PAQUETES
+% -------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[titles]{tocloft}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{ragged2e}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage[nopatch=footnote]{microtype}
+
+% -------------------------------------------------------------------------
+% COLORES (extraidos directamente de la plantilla PDF)
+% -------------------------------------------------------------------------
+\definecolor{sectionblack}{RGB}{30,30,30}
+\definecolor{navyblue}{RGB}{31,78,121}
+\definecolor{tocblue}{RGB}{54,95,145}
+\definecolor{bodytext}{RGB}{0,0,0}
+\definecolor{codebg}{RGB}{248,250,252}
+\definecolor{codegray}{RGB}{120,130,150}
+
+% -------------------------------------------------------------------------
+% HIPERVINCULOS
+% -------------------------------------------------------------------------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navyblue,
+  urlcolor=navyblue,
+  citecolor=navyblue,
+  unicode=true,
+  pdftitle={Reporte Proyecto Final -- EthiCode},
+  pdfauthor={De Hoyos / Bisnaud / Jaras}
+}
+
+% -------------------------------------------------------------------------
+% ENCABEZADO / PIE -- identico en TODAS las paginas incluida la portada
+% -------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Logos en header (toma los PNGs si existen, o muestra texto de respaldo)
+\fancyhead[L]{%
+  \IfFileExists{logo_up.png}{%
+    \raisebox{-0.4cm}{\includegraphics[height=1.9cm]{logo_up.png}}%
+  }{\IfFileExists{docs/logo_up.png}{%
+    \raisebox{-0.4cm}{\includegraphics[height=1.9cm]{docs/logo_up.png}}%
+  }{%
+    \raisebox{-0.4cm}{%
+      \fontsize{7.5}{9}\selectfont\color{navyblue}%
+      \textbf{UNIVERSIDAD}\\
+      \textbf{POLITECNICA DE CHIAPAS}\\
+      {\color{sectionblack}\textit{Tecnologia para el buen vivir}}%
+    }%
+  }}%
+}
+\fancyhead[R]{%
+  \IfFileExists{logo_carrera.png}{%
+    \raisebox{-0.4cm}{\includegraphics[height=1.9cm]{logo_carrera.png}}%
+  }{\IfFileExists{docs/logo_carrera.png}{%
+    \raisebox{-0.4cm}{\includegraphics[height=1.9cm]{docs/logo_carrera.png}}%
+  }{%
+    \raisebox{-0.4cm}{%
+      \fontsize{6.5}{8}\selectfont\color{navyblue}%
+      \textbf{INGENIERIA EN TECNOLOGIAS}\\
+      \textbf{DE LA INFORMACION}\\
+      \textbf{E INNOVACION DIGITAL}%
+    }%
+  }}%
+}
+
+% Pie: "Pagina N" esquina inferior derecha
+\fancyfoot[R]{\fontsize{10.5}{12}\selectfont\color{bodytext}P\'agina \thepage}
+
+% -------------------------------------------------------------------------
+% ESTILOS DE SECCIONES (titlesec sin macros en conflicto)
+% Nivel 1: N.  TITULO EN MAYUSCULAS -- Bold 15pt, negro (secs 1-6), navy (sec 7)
+% Nivel 2: N.M   Titulo -- Bold 13pt, navy
+% Nivel 3: N.M.K   Titulo -- Bold 11pt, negro
+% -------------------------------------------------------------------------
+\titleformat{\section}
+  {\fontsize{15}{18}\bfseries\selectfont\color{sectionblack}}
+  {\thesection.}{1em}{}
+\titlespacing*{\section}{0pt}{10pt}{18pt}
+
+\titleformat{\subsection}
+  {\fontsize{13}{16}\bfseries\selectfont\color{navyblue}}
+  {\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{18pt}{8pt}
+
+\titleformat{\subsubsection}
+  {\fontsize{11}{13}\bfseries\selectfont\color{sectionblack}}
+  {\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{12pt}{6pt}
+
+% -------------------------------------------------------------------------
+% TABLA DE CONTENIDO (Configuracion robusta con tocloft)
+% -------------------------------------------------------------------------
+\setcounter{tocdepth}{1} % Solo secciones nivel 1 (como en la plantilla)
+
+% Formato de secciones en el indice:
+\renewcommand{\cftsecleader}{\hfill} % Sin puntos de relleno
+\renewcommand{\cftsecfont}{\normalfont\bfseries\color{bodytext}}
+\renewcommand{\cftsecpagefont}{\normalfont\bfseries\color{bodytext}}
+\setlength{\cftbeforesecskip}{12pt}
+\setlength{\cftsecnumwidth}{1.8em}
+\setlength{\cftsecindent}{0pt}
+
+% -------------------------------------------------------------------------
+% CUERPO: justificado, interlineado ~1.4, sin sangria, parskip 6pt
+% -------------------------------------------------------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setstretch{1.4}
+
+% -------------------------------------------------------------------------
+% LISTINGS -- ASCII puro para evitar errores de codificacion
+% -------------------------------------------------------------------------
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{navyblue}\bfseries,
+  commentstyle=\color{codegray}\itshape,
+  stringstyle=\color{sectionblack},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=flexible,
+  keepspaces=true,
+  numbers=left,
+  numberstyle=\tiny\color{codegray},
+  numbersep=8pt,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{codegray!50},
+  tabsize=2,
+  showstringspaces=false,
+  captionpos=b,
+  xleftmargin=1.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.6em,
+  belowskip=0.6em,
+  literate={->}{{\texttt{->}}}2 {=>}{{\texttt{=>}}}2
+}
+
+% =========================================================================
+%  INICIO DEL DOCUMENTO
+% =========================================================================
+\begin{document}
+
+% =========================================================================
+%  PORTADA (Pagina 1)
+% =========================================================================
+\thispagestyle{fancy}
+
+\vspace*{3.8cm}
+
+% Titulo principal -- Bold, negro, ~22pt, centrado
+{\centering
+  \fontsize{22}{27}\bfseries\selectfont\color{bodytext}
+  Reporte Proyecto Software Educativo
+  \par
+}
+
+\vspace{1.4cm}
+
+% Bloque de metadatos -- alineado a la derecha, Bold Italic, navy, ~15pt
+\begin{flushright}
+  \fontsize{15}{19}\bfseries\itshape\selectfont\color{navyblue}
+  EthiCode \\[4pt]
+  243776 Antonio de Hoyos Hern\'andez \\
+  243831 Jaitovich Bisnaud Jim\'enez \\
+  243697 Luis Emilio Jaras S\'anchez \\[6pt]
+  {\color{bodytext}Fecha:} 29/11/2026
+\end{flushright}
+
+% =========================================================================
+%  TABLA DE CONTENIDO (Pagina 2)
+% =========================================================================
+\clearpage
+\thispagestyle{fancy}
+
+% Titulo "Tabla de contenido" -- Bold, tocblue, ~17pt, izquierda
+{\fontsize{17}{21}\bfseries\selectfont\color{tocblue}
+Tabla de contenido
+\par}
+\vspace{16pt}
+
+% Render de la tabla de contenido en la misma pagina sin saltos forzados
+\begingroup
+\hypersetup{linkcolor=bodytext}
+\makeatletter
+\renewcommand\tableofcontents{\@starttoc{toc}}
+\makeatother
+\tableofcontents
+\endgroup
+
+% =========================================================================
+%  1. INTRODUCCION Y PLANTEAMIENTO (Pagina 3)
+% =========================================================================
+\clearpage
+\section[Introducci\'on y Planteamiento]{INTRODUCCI\'ON Y PLANTEAMIENTO}
+
+\subsection{Antecedentes y Contexto}
+
+En la formaci\'on acad\'emica de los ingenieros de software, las materias de \'etica, normativas jur\'idicas y privacidad suelen abordarse de manera te\'orica y desvinculada de la pr\'actica cotidiana de programaci\'on. La acelerada digitalizaci\'on en M\'exico y la implementaci\'on de marcos regulatorios como la Ley Federal de Protecci\'on de Datos Personales en Posesi\'on de los Particulares (LFPDPPP) exigen que los profesionales integren la \textit{Privacy by Design} de forma activa y deliberada en cada decisi\'on de desarrollo.
+
+En la Universidad Polit\'ecnica de Chiapas, dentro del programa de Ingenier\'ia en Tecnolog\'ias de la Informaci\'on e Innovaci\'on Digital, surge la necesidad de transformar el aula de \'etica en un laboratorio interactivo donde los estudiantes reconozcan decisiones \'eticas cr\'iticas directamente en escenarios de c\'odigo, configuraciones de sistemas e interfaces de datos.
+
+\subsection{Planteamiento del Problema}
+
+Los estudiantes carecen de un entorno especializado donde puedan evaluar las repercusiones \'eticas del c\'odigo. Los LMS convencionales se centran en calificaciones num\'ericas sin ofrecer an\'alisis de fragmentos vulnerables ni trazabilidad en decisiones de privacidad. Se cometen frecuentemente errores de dise\~no tales como:
+
+\begin{itemize}[leftmargin=1.8em, itemsep=3pt, topsep=4pt]
+  \item Registro innecesario de credenciales o informaci\'on sensible en archivos de log.
+  \item Recolecci\'on indiscriminada de datos personales sin consentimiento ni justificaci\'on de finalidad.
+  \item Desconocimiento del impacto legal derivado de filtraciones o violaciones de datos.
+\end{itemize}
+
+EthiCode resuelve esta problem\'atica posicionando el an\'alisis \'etico directamente sobre el artefacto de software.
+
+\subsection{Justificaci\'on}
+
+\begin{itemize}[leftmargin=1.8em, itemsep=3pt, topsep=4pt]
+  \item \textbf{Impacto Acad\'emico:} Desarrolla el pensamiento cr\'itico y el criterio profesional en los futuros ingenieros, promoviendo la responsabilidad social y t\'ecnica.
+  \item \textbf{Impacto T\'ecnico:} Fomenta la entrega de software seguro y alineado con la LFPDPPP, ISO/IEC 25010 y el C\'odigo de \'Etica de la ACM.
+  \item \textbf{Impacto Operativo:} Brinda herramientas automatizadas y manuales para asignar contenido, evaluar an\'alisis de privacidad, retroalimentar entregas y monitorear el avance estudiantil.
+\end{itemize}
+
+\subsection{Objetivos}
+
+\subsubsection{Objetivo General}
+
+Dise\~nar, desarrollar e implementar el software educativo web \textbf{EthiCode}, enfocado en la ense\~nanza de la \'etica profesional y la privacidad de datos para ingenieros de software, mediante la resoluci\'on interactiva de escenarios contextualizados, retroalimentaci\'on formativa y trazabilidad de avance acad\'emico.
+
+\subsubsection{Objetivos Espec\'ificos}
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=3pt, topsep=4pt]
+  \item Dise\~nar una arquitectura desacoplada basada en REST bajo el principio de \textit{Same-Origin}, garantizando la seguridad en el manejo de sesiones e integridad de datos.
+  \item Construir una interfaz accesible y responsiva en Next.js, React y TypeScript que incorpore un agente gu\'ia virtual (ETHI).
+  \item Implementar un motor de evaluaci\'on para cuestionarios de opci\'on m\'ultiple y an\'alisis de c\'odigo con marcado de l\'ineas vulnerables.
+  \item Gestionar el ciclo de vida del contenido educativo mediante versionado inmutable que preserve el historial de entregas.
+  \item Proporcionar una matriz normativa p\'ublica y un m\'odulo de gesti\'on de derechos ARCO y consentimientos legales.
+\end{enumerate}
+
+\subsection{Alcances y Limitaciones}
+
+\textbf{Alcances del Sistema:}
+\begin{itemize}[leftmargin=1.8em, itemsep=3pt, topsep=4pt]
+  \item Autenticaci\'on segura por cookie \texttt{\_\_Host-} con verificaci\'on de correo y restablecimiento de contrase\~na v\'ia token en fragmento hash.
+  \item Tres perfiles de usuario con roles exclusivos: Estudiante, Profesor y Administrador.
+  \item Biblioteca docente para la creaci\'on y versionado de lecturas, cuestionarios y ejercicios de an\'alisis de privacidad.
+  \item Gesti\'on de clases con c\'odigos de invitaci\'on \'unicos y administraci\'on de miembros.
+  \item Motor de resoluci\'on con autoguardado y control de revisiones (\texttt{revision}) e idempotencia (\texttt{Idempotency-Key}).
+  \item Roadmap de avance acad\'emico individual y grupal con exportaci\'on de reporte en PDF.
+  \item Biblioteca de normativas p\'ublicas filtrable por rol t\'ecnico y tipo de proyecto.
+\end{itemize}
+
+\textbf{Limitaciones:}
+\begin{itemize}[leftmargin=1.8em, itemsep=3pt, topsep=4pt]
+  \item El sistema no ejecuta c\'odigo: los fragmentos se presentan \'unicamente para an\'alisis est\'atico visual.
+  \item El reporte PDF no constituye constancia, certificado ni diploma con validez oficial.
+  \item No se almacenan archivos adjuntos ni identificaciones oficiales para tr\'amites ARCO.
+\end{itemize}
+
+% =========================================================================
+%  2. MARCO TEORICO Y TECNOLOGICO
+% =========================================================================
+\clearpage
+\section[Marco Te\'orico y Tecnol\'ogico]{MARCO TE\'ORICO Y TECNOL\'OGICO}
+
+\subsection{Fundamentos Conceptuales}
+
+\textbf{Privacidad desde el Dise\~no (Privacy by Design)}: Paradigma impulsado por Ann Cavoukian que postula que la protecci\'on de datos debe integrarse por defecto en la arquitectura del sistema desde su concepci\'on, no a\~nadirse al final como un parche posterior.
+
+\textbf{Ley Federal de Protecci\'on de Datos Personales (LFPDPPP)}: Legislaci\'on mexicana que regula el tratamiento leg\'itimo, controlado e informado de los datos personales, estableciendo principios de licitud, consentimiento, informaci\'on, calidad, finalidad, lealtad, proporcionalidad y responsabilidad.
+
+\textbf{Derechos ARCO}: Prerrogativas que otorgan a los titulares el poder de Acceder, Rectificar, Cancelar u Oponerse al tratamiento de sus datos, complementados en EthiCode con la revocaci\'on y la portabilidad.
+
+\textbf{C\'odigo de \'Etica de la ACM}: Marco internacional que orienta a los profesionales de la computaci\'on respecto a la minimizaci\'on del da\~no, respeto a la privacidad y transparencia t\'ecnica en cada artefacto de software.
+
+\subsection{Stack Tecnol\'ogico}
+
+\begin{table}[H]
+\centering\small\setstretch{1.2}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm} X}
+\toprule
+Capa & Tecnolog\'ia y versi\'on \\
+\midrule
+Frontend  & Next.js 16 (App Router) + React 19 + TypeScript 5.9 + Lucide React + Fontsource Montserrat \\[3pt]
+Backend   & Node.js 22 LTS, API REST v1 (Fastify), PostgreSQL 16 (UTF-8) \\[3pt]
+Infraestructura & Git, GitHub, Docker Compose, Nginx/Cloudflare (proxy inverso en producci\'on) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Metodolog\'ia de Desarrollo}
+
+Se aplic\'o un marco \'agil adaptado (Scrum/Kanban) estructurado en tres iteraciones:
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=3pt, topsep=4pt]
+  \item \textbf{Sprint 1 --- An\'alisis y Arquitectura:} Contratos OpenAPI, esquemas de base de datos, pol\'iticas de seguridad y cliente HTTP tipado.
+  \item \textbf{Sprint 2 --- Implementaci\'on del Core:} Vistas de aula, motor de resoluci\'on, gesti\'on de versiones de contenido e integraci\'on de la API REST.
+  \item \textbf{Sprint 3 --- Validaci\'on y QA:} Cat\'alogo de normativas, derechos ARCO, auditor\'ia de seguridad y pruebas de extremo a extremo.
+\end{enumerate}
+
+% =========================================================================
+%  3. INGENIERIA DE REQUISITOS (ANALISIS)
+% =========================================================================
+\clearpage
+\section[Ingenier\'ia de Requisitos (An\'alisis)]{INGENIER\'IA DE REQUISITOS (AN\'ALISIS)}
+
+\subsection{Descripci\'on de Usuarios / Actores}
+
+\begin{itemize}[leftmargin=1.8em, itemsep=5pt, topsep=4pt]
+  \item \textbf{Estudiante (\texttt{student}):} Consulta actividades, resuelve lecturas, cuestionarios y ejercicios de c\'odigo, monitorea su progreso y solicita revisiones al docente.
+  \item \textbf{Profesor (\texttt{teacher}):} Crea y versiona contenidos, asigna actividades con pol\'iticas personalizadas, califica entregas y otorga insignias de m\'erito.
+  \item \textbf{Administrador (\texttt{admin}):} Gestiona roles y cuentas, publica documentos legales, actualiza la matriz normativa y procesa solicitudes ARCO.
+  \item \textbf{Invitado / P\'ublico:} Navega libremente por la matriz normativa sin necesidad de cuenta.
+\end{itemize}
+
+\subsection{Requisitos Funcionales}
+
+\begin{table}[H]
+\centering\small\setstretch{1.2}
+\begin{tabularx}{\textwidth}{@{} l p{3cm} X c @{}}
+\toprule
+\textbf{ID} & \textbf{Nombre} & \textbf{Descripci\'on} & \textbf{Prior.} \\
+\midrule
+RF-01 & Autenticaci\'on & Cookie \texttt{\_\_Host-} y token CSRF en memoria, sesi\'on 8\,h. & Alta \\[3pt]
+RF-02 & Registro & Registro p\'ublico con aceptaci\'on de documentos legales y declaraci\'on de edad. & Alta \\[3pt]
+RF-03 & An\'alisis Privacidad & El estudiante selecciona postura obligatoria (vulnera/no) y marca l\'ineas vulnerables. & Alta \\[3pt]
+RF-04 & Versionado & Cada modificaci\'on crea una versi\'on inmutable; las asignadas conservan su historial. & Media \\[3pt]
+RF-05 & Idempotencia & Guardado con \texttt{revision} secuencial e \texttt{Idempotency-Key} para evitar duplicados. & Alta \\[3pt]
+RF-06 & Normativas & Filtrado de normativas por rol y arquitectura sin requerir sesi\'on. & Media \\[3pt]
+RF-07 & Reporte PDF & Generaci\'on en tiempo real del reporte de avance individual en PDF. & Alta \\[3pt]
+RF-08 & ARCO & Formulario para radicar solicitudes y panel administrativo de resoluci\'on. & Media \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Requisitos No Funcionales}
+
+\begin{itemize}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]
+  \item \textbf{RNF-01 (Same-Origin):} La API no habilita CORS; frontend y backend deben operar bajo el mismo esquema, host y puerto.
+  \item \textbf{RNF-02 (CSRF):} Toda mutaci\'on (\texttt{POST}, \texttt{PUT}, \texttt{PATCH} o \texttt{DELETE}) exige la cabecera \texttt{X-CSRF-Token}.
+  \item \textbf{RNF-03 (Trazabilidad):} Cada error 500 incluye \texttt{requestId} \'unico para soporte t\'ecnico.
+  \item \textbf{RNF-04 (Accesibilidad):} Alto contraste, compatibilidad con lectores de pantalla y di\'alogos focalizables.
+  \item \textbf{RNF-05 (Rate Limiting):} M\'aximo 120 peticiones/minuto por sesi\'on; respuesta 429 con \texttt{Retry-After}.
+\end{itemize}
+
+\subsection{Reglas de Negocio}
+
+\begin{itemize}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]
+  \item \textbf{RN-01 (POLICY\_FROZEN):} Si una actividad tiene al menos un intento iniciado o lecci\'on completada, sus fechas y pol\'itica de calificaci\'on quedan inmutables.
+  \item \textbf{RN-02 (Dominio Institucional):} La matr\'icula solo se admite si el correo pertenece al dominio oficial \texttt{@ids.\allowbreak upchiapas.\allowbreak edu.mx}.
+  \item \textbf{RN-03 (Acceso 404):} Recursos ajenos responden 404 en lugar de 403, evitando la revelaci\'on de metadatos existentes.
+  \item \textbf{RN-04 (Reactivos):} Todo cuestionario debe contener entre 3 y 5 preguntas, cada una con fuente oficial HTTPS.
+\end{itemize}
+
+% =========================================================================
+%  4. DISENO DEL SISTEMA (ARQUITECTURA)
+% =========================================================================
+\clearpage
+\section[Dise\~no del Sistema (Arquitectura)]{DISE\~NO DEL SISTEMA (ARQUITECTURA)}
+
+\subsection{Arquitectura de Software}
+
+EthiCode implementa un patr\'on \textbf{Cliente-Servidor Desacoplado} servido bajo un \textbf{Proxy Inverso de Mismo Origen}. Las capas son:
+
+\begin{itemize}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]
+  \item \textbf{Capa de Presentaci\'on (Frontend):} Next.js gestiona la experiencia de usuario, validaciones reactivas y la navegaci\'on basada en roles.
+  \item \textbf{Proxy de Enrutamiento:} Next.js Rewrites en desarrollo; Nginx/Cloudflare en producci\'on, enrutando \texttt{/api/v1/*} al backend en el mismo origen.
+  \item \textbf{Capa de L\'ogica de Negocio (Backend REST):} Node.js con m\'odulos aislados: \texttt{auth}, \texttt{classes}, \texttt{contents}, \texttt{assignments}, \texttt{attempts}, \texttt{progress}, \texttt{badges}, \texttt{norms} y \texttt{admin}.
+  \item \textbf{Capa de Persistencia:} PostgreSQL~16 con esquemas normalizados e integridad referencial estricta.
+\end{itemize}
+
+\subsection{Modelo de Datos Principal}
+
+\begin{table}[H]
+\centering\small\setstretch{1.2}
+\begin{tabularx}{\textwidth}{>{\ttfamily\small}p{5cm} X}
+\toprule
+\normalfont\textbf{Entidad} & \textbf{Responsabilidad} \\
+\midrule
+users & Identidad, rol, estado, hash de contrase\~na y metadatos institucionales. \\[3pt]
+classes / enrollments & Relaci\'on muchos a muchos entre estudiantes y asignaturas con estado de inscripci\'on. \\[3pt]
+contents / content\_versions & Inmutabilidad de lecturas, cuestionarios y ejercicios de an\'alisis de privacidad. \\[3pt]
+assignments & Versi\'on de contenido asignada a un m\'odulo con su pol\'itica de calificaci\'on. \\[3pt]
+attempts / attempt\_answers & Historial de intentos, revisiones, calificaciones y justificaciones de privacidad. \\[3pt]
+legal\_documents / consents & Registro y auditor\'ia de la aceptaci\'on de documentos legales. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Dise\~no de Interfaz de Usuario}
+
+La interfaz se concibi\'o bajo los lineamientos de dise\~no \textit{anti-fricci\'on} (Taste e Impeccable):
+
+\begin{itemize}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]
+  \item \textbf{Paleta Institucional:} Azul (\texttt{\#1854AF}), grafito oscuro (\texttt{\#121E31}) y amarillo de acci\'on (\texttt{\#EEC12F}).
+  \item \textbf{Agente ETHI:} Asistente virtual accesible con recorridos contextuales por rol y banco de pistas reflexivas para el an\'alisis de c\'odigo.
+  \item \textbf{Mapa de Navegaci\'on:} 8 vistas: Inicio, Mis clases, Aula (Actividades / Personas / Progreso), Actividad, Mi contenido, Normativas, Administraci\'on y Perfil.
+\end{itemize}
+
+% =========================================================================
+%  5. DESARROLLO E IMPLEMENTACION
+% =========================================================================
+\clearpage
+\section[Desarrollo e Implementaci\'on]{DESARROLLO E IMPLEMENTACI\'ON}
+
+\subsection{Estructura del Proyecto}
+
+La soluci\'on se organiza en un repositorio frontend modular:
+
+\begin{small}
+\begin{verbatim}
+Front_EthiCode/
+  docs/                   Guias, plantillas y documentacion tecnica
+  public/brand/           Logotipos e ilustraciones del agente ETHI
+  src/
+    app/
+      layout.tsx          Estructura global y tipografia
+      page.tsx            Punto de entrada de la aplicacion
+      globals.css         Tokens de diseno, variables y temas
+      restablecer/        Vista para restablecimiento de contrasena
+      verificar-correo/   Vista para verificacion de correo
+    components/
+      ethi-guide.tsx      Acompanante interactivo ETHI
+      api-ui.tsx          Controles de estado y formularios
+      auth.tsx            Acceso, registro y consentimientos
+      classroom.tsx       Clases, miembros, modulos y roadmap
+      activity.tsx        Resolucion de cuestionarios y codigo
+      content-editor.tsx  Biblioteca y editor de versiones
+      account.tsx         Perfil, normativas y administracion
+      ethicode-app.tsx    Shell principal y orquestador
+    lib/
+      types.ts            Tipos e interfaces TypeScript
+      api.ts              Cliente HTTP: CSRF, reintentos
+  next.config.ts          Proxy de API y configuracion Next.js
+  tsconfig.json           Reglas de tipado estricto
+\end{verbatim}
+\end{small}
+
+\subsection{L\'ogica Cr\'itica de Transporte}
+
+El cliente de transporte (\texttt{EthicodeApi} en \texttt{src/lib/api.ts}) gestiona la concurrencia optimista, reintentos de token CSRF e idempotencia:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Reintento automatico ante CSRF\_INVALID en api.ts}]
+if (!response.ok) {
+  // Si el token CSRF vencio se renueva y se reintenta una vez
+  if (data?.code === 'CSRF_INVALID' && options.retryCsrf !== false) {
+    if (!this.refresh)
+      this.refresh = this.session()
+                         .finally(() => { this.refresh = null; });
+    await this.refresh;
+    return this.request(path, { ...options, retryCsrf: false });
+  }
+  // 401 fuera del login cierra la sesion del cliente
+  if (response.status === 401 && path !== '/auth/login') {
+    this.clearSession();
+    this.onUnauthorized?.();
+  }
+  throw new ApiError(
+    response.status, data?.code,
+    data?.message, data?.details
+  );
+}
+\end{lstlisting}
+
+\subsection{Validaci\'on Obligatoria de Postura (RF-03)}
+
+En el componente de actividad se bloquea el env\'io hasta que el estudiante fije formalmente una postura sobre la vulneraci\'on de privacidad en el fragmento de c\'odigo:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={QuestionInput: postura obligatoria en privacy\_analysis}]
+// El alumno elige: vulnera / no vulnera (campo requerido)
+{[true, false].map(value => (
+  <label key={String(value)}>
+    <input
+      type="radio"
+      name={question.id}
+      checked={answer?.violatesPrivacy === value}
+      onChange={() => onChange({
+        questionId: question.id,
+        violatesPrivacy: value,
+        lines: answer?.lines ?? [],
+        justification: answer?.justification ?? ''
+      })}
+    />
+    {value ? 'Si' : 'No'}
+  </label>
+))}
+\end{lstlisting}
+
+\subsection{Entorno de Despliegue}
+
+\begin{itemize}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]
+  \item \textbf{Base de Datos:} Contenedor Docker de PostgreSQL~16 en puerto 5434 con \texttt{ENCODING 'UTF8'}.
+  \item \textbf{Desarrollo Local:} Frontend en \texttt{PORT=3001}, backend en \texttt{PORT=3000}, proxy activado mediante la variable \texttt{ETHICODE\_BACKEND\_URL}.
+  \item \textbf{Producci\'on:} Despliegue bajo un \'unico dominio HTTPS con variables de entorno tales como \texttt{APP\_ORIGIN}, \texttt{COOKIE\_SECURE=true} y \texttt{TRUST\_PROXY=true}.
+\end{itemize}
+
+% =========================================================================
+%  6. PRUEBAS Y ASEGURAMIENTO DE CALIDAD (QA)
+% =========================================================================
+\clearpage
+\section[Pruebas y Aseguramiento de Calidad (QA)]{PRUEBAS Y ASEGURAMIENTO DE CALIDAD (QA)}
+
+\subsection{Estrategia de Pruebas}
+
+\begin{itemize}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]
+  \item \textbf{Tipado Est\'atico (Typecheck):} Validaci\'on con TypeScript~5.9 en modo \texttt{--noEmit}, garantizando concordancia total con la especificaci\'on OpenAPI.
+  \item \textbf{Pruebas de Integraci\'on API:} Simulaci\'on de flujos de autenticaci\'on, reintentos ante tokens vencidos y control de concurrencia (\texttt{REVISION\_MISMATCH}).
+  \item \textbf{Pruebas de Usabilidad:} Validaci\'on en Chrome, Edge y Firefox del funcionamiento de cookies seguras y persistencia de estado en recarga.
+\end{itemize}
+
+\subsection{Casos de Prueba}
+
+\begin{table}[H]
+\centering\small\setstretch{1.2}
+\begin{tabularx}{\textwidth}{@{} l >{\raggedright\arraybackslash}p{2.4cm}
+                                   >{\raggedright\arraybackslash}p{2.6cm}
+                                   >{\raggedright\arraybackslash}X
+                                   c @{}}
+\toprule
+\textbf{ID} & \textbf{Escenario} & \textbf{Entrada} & \textbf{Resultado Esperado} & \textbf{Estado} \\
+\midrule
+CP-01 & Matr\'icula fuera de dominio & \texttt{test@gmail.com} & Error 422; registro rechazado & Aprobado \\[3pt]
+CP-02 & CSRF en mutaci\'on & POST sin token & Token capturado en memoria & Aprobado \\[3pt]
+CP-03 & Enlace de verificaci\'on & URL con \texttt{\#token=XYZ} & Token extra\'ido y limpiado del historial & Aprobado \\[3pt]
+CP-04 & Intento concurrente & Revisi\'on obsoleta & Backend rechaza; se ofrece recargar & Aprobado \\[3pt]
+CP-05 & Filtrado sin resultados & Combinaci\'on sin coincidencia & Muestra texto exacto RF-06 & Aprobado \\[3pt]
+CP-06 & Descarga reporte PDF & Clic en Descargar & PDF nombrado correctamente & Aprobado \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================================
+%  7. CIERRE DEL PROYECTO
+% =========================================================================
+\clearpage
+% Seccion 7 en navy como la plantilla
+\titleformat{\section}
+  {\fontsize{15}{18}\bfseries\selectfont\color{navyblue}}
+  {\thesection.}{1em}{}
+
+\section[Cierre del Proyecto]{CIERRE DEL PROYECTO}
+
+\subsection{Resultados Obtenidos}
+
+EthiCode fue completado satisfactoriamente, cumpliendo la totalidad de los requisitos funcionales, no funcionales y reglas de negocio formuladas. Se logr\'o una plataforma \'agil, visualmente coherente y t\'ecnicamente segura que permite al estudiante contrastar su pensamiento \'etico con las normativas que rigen el ejercicio inform\'atico en M\'exico.
+
+Los componentes entregados incluyen: cliente HTTP tipado con reintentos CSRF autom\'aticos, siete vistas principales de la aplicaci\'on (autenticaci\'on, aula, actividad, biblioteca, normativas, administraci\'on y perfil), el agente virtual ETHI, y la integraci\'on completa con los 32 endpoints de la API REST v1 de EthiCode.
+
+\subsection{Conclusiones}
+
+\begin{itemize}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]
+  \item La ense\~nanza de la \'etica profesional cobra significado real cuando se analiza directamente sobre c\'odigo fuente, no solo en teor\'ia.
+  \item El dise\~no de interfaces tolerantes a fallos exige mecanismos de idempotencia y control de revisiones concurrentes desde la etapa de arquitectura.
+  \item Las pol\'iticas de privacidad por dise\~no deben aplicarse desde el momento de capturar los primeros datos personales, no al final del desarrollo.
+  \item Superar los retos de las cookies de alta seguridad (\texttt{\_\_Host-}) bajo arquitecturas de mismo origen requiere coordinaci\'on precisa entre la configuraci\'on del frontend y el backend.
+\end{itemize}
+
+\subsection{Trabajos Futuros}
+
+\begin{itemize}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]
+  \item Incorporaci\'on de un analizador est\'atico autom\'atico que sugiera correcciones en tiempo real dentro de los ejercicios de c\'odigo.
+  \item M\'odulo de debates sincr\'onicos entre estudiantes para defender posturas \'eticas encontradas.
+  \item Integraci\'on con credenciales verificables (Open Badges~3.0) para exportar insignias acad\'emicas a billeteras digitales.
+\end{itemize}
+
+\subsection{Referencias Bibliogr\'aficas}
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]
+  \item C\'amara de Diputados del H.~Congreso de la Uni\'on. (2010). \textit{Ley Federal de Protecci\'on de Datos Personales en Posesi\'on de los Particulares}. Diario Oficial de la Federaci\'on. \url{https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf}
+  \item Association for Computing Machinery. (2018). \textit{ACM Code of Ethics and Professional Conduct}. \url{https://www.acm.org/code-of-ethics}
+  \item Cavoukian, A. (2010). \textit{Privacy by Design: The 7 Foundational Principles}. Information and Privacy Commissioner of Ontario.
+  \item International Organization for Standardization. (2023). \textit{ISO/IEC~25010:2023 --- Systems and Software Quality Requirements and Evaluation}.
+  \item Next.js Team. (2026). \textit{Next.js App Router Documentation}. Vercel. \url{https://nextjs.org/docs}
+\end{enumerate}
+
+\subsection{Anexos}
+
+\begin{itemize}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]
+  \item \textbf{Repositorio Frontend:} \url{https://github.com/TonyDeHoyosH/Front_EthiCode.git}
+  \item \textbf{Repositorio Backend:} \url{https://github.com/kikisaito/Ethicodebackenddd.git}
+  \item \textbf{Gu\'ia de Integraci\'on T\'ecnica:} Archivo \texttt{docs/GUIA\_FRONTEND.md} dentro del repositorio del proyecto.
+\end{itemize}
+
+\end{document}

@@ -1,52 +1,534 @@
 'use client';
-import {useState} from 'react';
-import {api,query} from '../lib/api';
-import type {Class,User,Page,Module,Assignment,Content,Member,Roadmap,Badge,Award} from '../lib/types';
-import {Action,Field,Pager,Resource,SubmitForm,date,labels,text,useResource} from './api-ui';
+import { useState } from 'react';
+import { FileText, ListChecks, Plus, Trash2 } from 'lucide-react';
+import { api, query } from '../lib/api';
+import type { ActivityDetail, ActivitySummary, Class, Member, Page, Roadmap, StudentResultSummary, User } from '../lib/types';
+import { Action, Field, Pager, Resource, SubmitForm, date, labels, text, useResource } from './api-ui';
+import { ActivityBuilder } from './activity-builder';
 
-export function Classes({user,onOpen}:{user:User;onOpen:(id:string)=>void}){
- const [rev,refresh]=useState(0),[page,setPage]=useState(1),[status,setStatus]=useState('active');
- const state=useResource<Page<Class>>(`/classes?status=${status}&page=${page}`,rev);
- const manager=user.role!=='student';
- return <><h1>Mis clases</h1><SubmitForm onSave={async f=>{if(manager){const c=await api.post<Class>('/classes',{name:text(f,'name'),description:text(f,'description')});onOpen(c.id);}else{const c=await api.post<{classId:string}>('/classes/join',{code:text(f,'code')});onOpen(c.classId);}refresh(x=>x+1);}}><h2>{manager?'Crear clase':'Unirme a una clase'}</h2>{manager?<><Field label="Nombre de la clase" name="name" required maxLength={200}/><Field label="Descripción" name="description" maxLength={4000}/></>:<Field label="Código compartido por tu profesor" name="code" required/>}<button className="primary">{manager?'Crear clase':'Unirme'}</button></SubmitForm><label>Mostrar<select value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}><option value="active">Clases activas</option><option value="archived">Clases archivadas</option></select></label><Resource state={state}>{d=><div className="class-grid">{!d.items.length&&<p className="info">No hay clases en esta lista.</p>}{d.items.map(c=><article className="class-card" key={c.id}><div className="class-body"><h2>{c.name}</h2><p>{c.description}</p><p>Profesor: {c.teacher.name}</p><button className="primary" onClick={()=>onOpen(c.id)}>Abrir clase</button></div></article>)}</div>}</Resource><Pager page={page} setPage={setPage} data={state.data}/></>;
+export function Classes({ user, onOpen }: { user: User; onOpen: (id: string) => void }) {
+  const [rev, refresh] = useState(0);
+  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState('active');
+  const state = useResource<Page<Class>>(`/classes?status=${status}&page=${page}`, rev);
+  const isTeacher = user.role !== 'student';
+
+  return (
+    <>
+      <h1>Mis clases</h1>
+      <SubmitForm
+        onSave={async f => {
+          if (isTeacher) {
+            const c = await api.post<Class>('/classes', {
+              name: text(f, 'name'),
+              description: text(f, 'description')
+            });
+            onOpen(c.id);
+          } else {
+            const c = await api.post<{ classId: string }>('/classes/join', { code: text(f, 'code') });
+            onOpen(c.classId);
+          }
+          refresh(x => x + 1);
+        }}
+      >
+        <h2>{isTeacher ? 'Crear clase' : 'Unirme a una clase'}</h2>
+        {isTeacher ? (
+          <>
+            <Field label="Nombre de la clase" name="name" required maxLength={200} />
+            <Field label="Descripción" name="description" maxLength={4000} />
+          </>
+        ) : (
+          <Field label="Código compartido por tu maestro" name="code" required />
+        )}
+        <button className="primary">{isTeacher ? 'Crear clase' : 'Unirme'}</button>
+      </SubmitForm>
+
+      <label>
+        <span>Mostrar</span>
+        <select
+          value={status}
+          onChange={e => {
+            setStatus(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="active">Clases activas</option>
+          <option value="archived">Clases archivadas</option>
+        </select>
+      </label>
+
+      <Resource state={state}>
+        {d => (
+          <div className="class-grid">
+            {!d.items.length && <p className="info">No hay clases en esta lista.</p>}
+            {d.items.map(c => (
+              <article className="class-card" key={c.id}>
+                <div className="class-body">
+                  <h2>{c.name}</h2>
+                  <p>{c.description}</p>
+                  <p>Maestro: {c.teacher.name}</p>
+                  <button type="button" className="primary" onClick={() => onOpen(c.id)}>
+                    Abrir clase
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </Resource>
+      <Pager page={page} setPage={setPage} data={state.data} />
+    </>
+  );
 }
-export function Classroom({id,user,onActivity}:{id:string;user:User;onActivity:(id:string)=>void}){
- const [tab,setTab]=useState('Actividades'),[rev,refresh]=useState(0),[invitation,setInvitation]=useState<{code:string;expiresAt:string}|null>(null);
- const state=useResource<Class>(`/classes/${id}`,rev); const changed=()=>refresh(x=>x+1);
- return <Resource state={state}>{c=>{const manager=user.role==='admin'||c.teacher.id===user.id;const active=c.status==='active';return <><h1>{c.name}</h1><p>{c.description}</p><p>Profesor: {c.teacher.name}</p>{!active&&<p className="info">Clase archivada: el historial está disponible en modo de lectura.</p>}{manager&&<details><summary>Configuración de clase</summary><SubmitForm onSave={async f=>{await api.patch(`/classes/${id}`,{name:text(f,'name'),description:text(f,'description')});changed();}}><Field label="Nombre" name="name" defaultValue={c.name} maxLength={200} required disabled={!active}/><Field label="Descripción" name="description" defaultValue={c.description} maxLength={4000} disabled={!active}/><button disabled={!active}>Guardar cambios</button></SubmitForm><div className="actions"><Action run={async()=>{if(active&&!confirm('¿Archivar esta clase? Se conservará el historial y se invalidará su código de ingreso.'))return;await api.patch(`/classes/${id}`,{status:active?'archived':'active'});setInvitation(null);changed();}}>{active?'Archivar clase':'Reactivar clase'}</Action><Action disabled={!active} run={async()=>{if(invitation&&!confirm('¿Generar otro código? El anterior dejará de funcionar.'))return;setInvitation(await api.post(`/classes/${id}/invitation`));}}>Generar código de ingreso</Action></div>{invitation&&<div className="info"><strong>{invitation.code}</strong><p>Vence: {date(invitation.expiresAt)}. Copia el código ahora; no se recupera al recargar.</p><Action run={()=>navigator.clipboard.writeText(invitation.code)}>Copiar código</Action></div>}</details>}
- <div className="tabs">{['Actividades',...(manager?['Personas']:[]),'Progreso'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</div>
- {tab==='Actividades'&&<Assignments key={id} id={id} user={user} manager={manager} active={active} onActivity={onActivity}/>}{tab==='Personas'&&manager&&<Members id={id} active={active}/>}{tab==='Progreso'&&<Progress id={id} user={user} manager={manager} active={active}/>}</>;}}</Resource>;
+
+export function Classroom({
+  id,
+  user,
+  onActivity
+}: {
+  id: string;
+  user: User;
+  onActivity: (activityId: string) => void;
+}) {
+  const [tab, setTab] = useState<'Actividades' | 'Alumnos' | 'Progreso'>('Actividades');
+  const [rev, refresh] = useState(0);
+  const [invitation, setInvitation] = useState<{ code: string; expiresAt: string } | null>(null);
+  const state = useResource<Class>(`/classes/${id}`, rev);
+  const changed = () => refresh(x => x + 1);
+
+  return (
+    <Resource state={state}>
+      {c => {
+        const isTeacher = user.role !== 'student' && (user.role === 'admin' || c.teacher.id === user.id);
+        const active = c.status === 'active';
+
+        return (
+          <>
+            <h1>{c.name}</h1>
+            <p>{c.description}</p>
+            <p>Maestro: {c.teacher.name}</p>
+            {!active && <p className="info">Clase archivada: el historial está disponible en modo de lectura.</p>}
+
+            {isTeacher && (
+              <details>
+                <summary>Configuración y código de ingreso</summary>
+                <SubmitForm
+                  onSave={async f => {
+                    await api.patch(`/classes/${id}`, {
+                      name: text(f, 'name'),
+                      description: text(f, 'description')
+                    });
+                    changed();
+                  }}
+                >
+                  <Field label="Nombre" name="name" defaultValue={c.name} maxLength={200} required disabled={!active} />
+                  <Field
+                    label="Descripción"
+                    name="description"
+                    defaultValue={c.description}
+                    maxLength={4000}
+                    disabled={!active}
+                  />
+                  <button disabled={!active}>Guardar cambios</button>
+                </SubmitForm>
+
+                <div className="actions">
+                  <Action
+                    run={async () => {
+                      if (
+                        active &&
+                        !confirm('¿Archivar esta clase? Se conservará el historial y se invalidará su código de ingreso.')
+                      )
+                        return;
+                      await api.patch(`/classes/${id}`, { status: active ? 'archived' : 'active' });
+                      setInvitation(null);
+                      changed();
+                    }}
+                  >
+                    {active ? 'Archivar clase' : 'Reactivar clase'}
+                  </Action>
+                  <Action
+                    disabled={!active}
+                    run={async () => {
+                      if (invitation && !confirm('¿Generar otro código? El anterior dejará de funcionar.')) return;
+                      setInvitation(await api.post(`/classes/${id}/invitation`));
+                    }}
+                  >
+                    Generar código de ingreso
+                  </Action>
+                </div>
+
+                {invitation && (
+                  <div className="info">
+                    <strong>{invitation.code}</strong>
+                    <p>Vence: {date(invitation.expiresAt)}. Copia el código ahora; no se recupera al recargar.</p>
+                    <Action run={() => navigator.clipboard.writeText(invitation.code)}>Copiar código</Action>
+                  </div>
+                )}
+              </details>
+            )}
+
+            <div className="tabs">
+              {(['Actividades', ...(isTeacher ? ['Alumnos'] : []), 'Progreso'] as const).map(t => (
+                <button
+                  type="button"
+                  key={t}
+                  aria-pressed={tab === t}
+                  onClick={() => setTab(t as 'Actividades' | 'Alumnos' | 'Progreso')}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+
+            {tab === 'Actividades' && (
+              <ClassActivities classId={id} isTeacher={isTeacher} active={active} onActivity={onActivity} />
+            )}
+            {tab === 'Alumnos' && isTeacher && <Members id={id} active={active} />}
+            {tab === 'Progreso' && <Progress id={id} user={user} manager={isTeacher} />}
+          </>
+        );
+      }}
+    </Resource>
+  );
 }
-function Assignments({id,user,manager,active,onActivity}:{id:string;user:User;manager:boolean;active:boolean;onActivity:(id:string)=>void}){
- const [rev,refresh]=useState(0),[page,setPage]=useState(1),[moduleId,setModuleId]=useState(''),[show,setShow]=useState(false),[modules,setModules]=useState<Module[]>([]),[contents,setContents]=useState<Content[]>([]),[edit,setEdit]=useState<Assignment|null>(null);
- const state=useResource<Page<Assignment>>(`/classes/${id}/assignments${query({moduleId,page:String(page)})}`,rev);
- const mod=useResource<Page<Module>>(`/classes/${id}/modules?pageSize=100`,rev);
- return <><div className="section-heading"><h2>Ruta de aprendizaje</h2>{manager&&active&&<Action run={async()=>{const [m,c]=await Promise.all([api.all<Module>(`/classes/${id}/modules?status=active`),api.all<Content>(`/contents?status=published${user.role==='admin'?`&ownerId=${user.id}`:''}`)]);setModules(m);setContents(c);setShow(true);setEdit(null);}}>Asignar contenido publicado</Action>}</div>
- {manager&&active&&<details><summary>Organizar módulos</summary><SubmitForm onSave={async f=>{await api.post(`/classes/${id}/modules`,{title:text(f,'title'),description:text(f,'description'),position:Number(f.get('position'))});refresh(x=>x+1);}}><Field label="Título del módulo" name="title" required maxLength={200}/><Field label="Descripción" name="description"/><Field label="Posición" name="position" type="number" min={1} max={10000} defaultValue={1} required/><button>Crear módulo</button></SubmitForm><Resource state={mod}>{d=>d.items.map(m=><details key={m.id}><summary>{m.title} · {labels[m.status]}</summary><SubmitForm onSave={async f=>{await api.patch(`/classes/${id}/modules/${m.id}`,{title:text(f,'title'),position:Number(f.get('position')),status:text(f,'status')});refresh(x=>x+1);}}><Field label="Título" name="title" defaultValue={m.title} required/><Field label="Posición" name="position" type="number" min={1} max={10000} defaultValue={m.position} required/><label>Estado<select name="status" defaultValue={m.status}><option value="active">Activo</option><option value="archived">Archivado</option></select></label><p>Archivar un módulo archiva todas sus actividades.</p><label className="checkline"><input type="checkbox" required/>Confirmo los cambios de este módulo.</label><button>Guardar módulo</button></SubmitForm></details>)}</Resource></details>}
- <label>Filtrar módulo<select value={moduleId} onChange={e=>{setModuleId(e.target.value);setPage(1);}}><option value="">Todos los módulos</option>{mod.data?.items.map(m=><option key={m.id} value={m.id}>{m.title}</option>)}</select></label>
- {show&&<AssignmentForm key={edit?.id??'new'} value={edit} modules={modules} contents={contents} onCancel={()=>setShow(false)} onSave={async body=>{if(edit)await api.patch(`/assignments/${edit.id}`,body);else await api.post(`/classes/${id}/assignments`,body);setShow(false);refresh(x=>x+1);}}/>}
- <Resource state={state}>{d=><div className="activity-list">{!d.items.length&&<p className="info">Todavía no hay actividades disponibles.</p>}{d.items.map(a=><div className="activity-row" key={a.id}><span className="grow"><strong>{a.content.title}</strong><span className="meta">{labels[a.content.type]} · {labels[a.status]} · Cierre: {date(a.dueAt)}</span><span className="meta">Acreditación: {a.policy.passingScore}/100 · Intentos: {a.policy.maxAttempts??'sin límite'}</span></span><button disabled={!manager&&a.window==='not_open'} onClick={()=>onActivity(a.id)}>{a.window==='not_open'?'Aún no abre':'Abrir'}</button>{manager&&active&&<><button onClick={()=>{setEdit(a);setShow(true);}}>Editar reglas</button><Action run={async()=>{await api.patch(`/assignments/${a.id}`,{status:a.status==='draft'?'published':'archived'});refresh(x=>x+1);}} disabled={a.status==='archived'}>{a.status==='draft'?'Publicar':'Archivar'}</Action></>}</div>)}</div>}</Resource><Pager page={page} setPage={setPage} data={state.data}/></>;
+
+function ClassActivities({
+  classId,
+  isTeacher,
+  active,
+  onActivity
+}: {
+  classId: string;
+  isTeacher: boolean;
+  active: boolean;
+  onActivity: (activityId: string) => void;
+}) {
+  const [rev, refresh] = useState(0);
+  const [page, setPage] = useState(1);
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<ActivityDetail | null>(null);
+  const [editingLocked, setEditingLocked] = useState(false);
+
+  const state = useResource<Page<ActivitySummary>>(`/classes/${classId}/activities?page=${page}`, rev);
+
+  return (
+    <>
+      <div className="section-heading">
+        <h2>{isTeacher ? 'Cuestionarios y anuncios' : 'Tareas y avisos'}</h2>
+        {isTeacher && active && !creating && !editing && (
+          <button type="button" className="primary" onClick={() => setCreating(true)}>
+            <Plus size={17} aria-hidden="true" /> Nueva actividad
+          </button>
+        )}
+      </div>
+
+      {(creating || editing) && (
+        <ActivityBuilder
+          key={editing?.id ?? 'new'}
+          classId={classId}
+          initial={editing}
+          locked={editingLocked}
+          onCancel={() => {
+            setCreating(false);
+            setEditing(null);
+            setEditingLocked(false);
+          }}
+          onSaved={() => {
+            setCreating(false);
+            setEditing(null);
+            setEditingLocked(false);
+            refresh(x => x + 1);
+          }}
+        />
+      )}
+
+      <Resource state={state}>
+        {d => (
+          <div className="activity-list">
+            {!d.items.length && (
+              <p className="info">
+                {isTeacher
+                  ? 'Todavía no hay actividades en esta clase. Usa "Nueva actividad" para crear un cuestionario o anuncio.'
+                  : 'Todavía no hay cuestionarios ni avisos publicados en esta clase.'}
+              </p>
+            )}
+            {d.items.map(item => (
+              <div className="activity-row" key={item.id}>
+                <div className={`activity-icon ${item.type === 'quiz' ? 'exercise' : ''}`} aria-hidden="true">
+                  {item.type === 'quiz' ? <ListChecks size={20} /> : <FileText size={20} />}
+                </div>
+                <span className="grow">
+                  <strong>{item.title}</strong>
+                  <span className="meta">
+                    {labels[item.type] ?? item.type}
+                    {item.type === 'quiz' && item.questionCount !== undefined
+                      ? ` · ${item.questionCount} preguntas`
+                      : ''}
+                    {item.dueAt ? ` · Cierre: ${date(item.dueAt)}` : ''}
+                  </span>
+                </span>
+                {!isTeacher && item.type === 'announcement' && (
+                  <span className={`status ${item.readAt ? 'success' : ''}`}>
+                    {item.readAt ? 'Leído' : 'Nuevo'}
+                  </span>
+                )}
+                {!isTeacher && item.type === 'quiz' && (
+                  <span className={`status ${item.passed ? 'success' : ''}`}>
+                    {item.score !== null && item.score !== undefined ? `${item.score}/100` : 'Pendiente'}
+                  </span>
+                )}
+                <button type="button" className="primary" onClick={() => onActivity(item.id)}>
+                  {isTeacher ? 'Ver' : item.type === 'quiz' ? 'Responder' : 'Leer'}
+                </button>
+                {isTeacher && active && (
+                  <>
+                    <Action
+                      run={async () => {
+                        const detail = await api.get<ActivityDetail>(`/activities/${item.id}`);
+                        let locked = false;
+                        if (detail.type === 'quiz') {
+                          try {
+                            const results = await api.get<Page<StudentResultSummary>>(
+                              `/activities/${item.id}/results?pageSize=1`
+                            );
+                            locked = results.total > 0;
+                          } catch {
+                            // Si no se puede consultar, el backend seguirá bloqueando con POLICY_FROZEN.
+                          }
+                        }
+                        setEditingLocked(locked);
+                        setEditing(detail);
+                        setCreating(false);
+                      }}
+                    >
+                      Editar
+                    </Action>
+                    <Action
+                      run={async () => {
+                        if (!confirm(`¿Eliminar "${item.title}"?`)) return;
+                        await api.delete(`/activities/${item.id}`);
+                        refresh(x => x + 1);
+                      }}
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                    </Action>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </Resource>
+      <Pager page={page} setPage={setPage} data={state.data} />
+    </>
+  );
 }
-function AssignmentForm({value,modules,contents,onSave,onCancel}:{value:Assignment|null;modules:Module[];contents:Content[];onSave:(body:unknown)=>Promise<void>;onCancel:()=>void}){
- return <SubmitForm onSave={async f=>{const toIso=(key:string)=>text(f,key)?new Date(text(f,key)).toISOString():null;const opensAt=toIso('opensAt'),dueAt=toIso('dueAt');if(opensAt&&dueAt&&dueAt<=opensAt)throw new Error('El cierre debe ser posterior a la apertura.');if(text(f,'feedbackRelease')==='after_close'&&!dueAt)throw new Error('Selecciona una fecha de cierre para liberar la nota al cierre.');await onSave({...(value?{}:{moduleId:text(f,'moduleId'),contentVersionId:text(f,'contentVersionId')}),position:Number(f.get('position')),opensAt,dueAt,policy:{passingScore:Number(f.get('passingScore')),maxAttempts:text(f,'maxAttempts')?Number(f.get('maxAttempts')):null,gradeStrategy:text(f,'gradeStrategy'),gradingMode:text(f,'gradingMode'),feedbackRelease:text(f,'feedbackRelease'),required:f.has('required')}});}}><h2>{value?'Reglas de la actividad':'Asignar una versión de contenido'}</h2>{value&&<p>Si ya hay trabajo iniciado, el servidor conservará las reglas y rechazará cambios con POLICY_FROZEN. Crea otra actividad para usar reglas distintas.</p>}
- {!value&&<><label>Módulo<select name="moduleId" required><option value="">Selecciona un módulo</option>{modules.map(m=><option key={m.id} value={m.id}>{m.title}</option>)}</select></label><label>Contenido y versión<select name="contentVersionId" required><option value="">Selecciona contenido publicado</option>{contents.map(c=><option key={c.id} value={c.latestVersionId}>{c.title} · v{c.latestVersion}</option>)}</select></label></>}
- <div className="form-grid"><Field label="Posición" name="position" type="number" min={1} max={10000} required defaultValue={value?.position??1}/><Field label="Puntaje para acreditar" name="passingScore" type="number" min={0} max={100} step="0.01" required defaultValue={value?.policy.passingScore}/><Field label="Intentos permitidos (vacío: ilimitados)" name="maxAttempts" type="number" min={1} defaultValue={value?.policy.maxAttempts??''}/><label>Nota efectiva<select name="gradeStrategy" required defaultValue={value?.policy.gradeStrategy??''}><option value="" disabled>Selecciona</option><option value="best">Mejor calificación</option><option value="latest">Última calificación</option></select></label><label>Corrección<select name="gradingMode" required defaultValue={value?.policy.gradingMode??''}><option value="" disabled>Selecciona</option><option value="automatic">Automática</option><option value="manual">Manual</option></select></label><label>Publicar resultado<select name="feedbackRelease" required defaultValue={value?.policy.feedbackRelease??''}><option value="" disabled>Selecciona</option><option value="after_grading">Al calificar</option><option value="after_close">Al cierre</option></select></label><Field label="Apertura (hora de este dispositivo)" name="opensAt" type="datetime-local" defaultValue={localTime(value?.opensAt)}/><Field label="Cierre (hora de este dispositivo)" name="dueAt" type="datetime-local" defaultValue={localTime(value?.dueAt)}/></div><label className="checkline"><input type="checkbox" name="required" defaultChecked={value?.policy.required??true}/>Cuenta para el progreso obligatorio</label><div className="actions"><button className="primary">Guardar actividad</button><button type="button" onClick={onCancel}>Cancelar</button></div></SubmitForm>;
+
+function Members({ id, active }: { id: string; active: boolean }) {
+  const [rev, refresh] = useState(0);
+  const [q, setQ] = useState('');
+  const [status, setStatus] = useState('active');
+  const [page, setPage] = useState(1);
+  const state = useResource<Page<Member>>(`/classes/${id}/members${query({ q, status, page: String(page) })}`, rev);
+
+  return (
+    <>
+      <h2>Alumnos inscritos</h2>
+      {active && (
+        <SubmitForm
+          onSave={async f => {
+            await api.post(`/classes/${id}/members`, { email: text(f, 'email') });
+            refresh(x => x + 1);
+          }}
+        >
+          <Field label="Correo del alumno" name="email" type="email" required />
+          <button>Inscribir o reinscribir</button>
+        </SubmitForm>
+      )}
+      <div className="filterbar">
+        <Field
+          label="Buscar nombre, correo o matrícula"
+          value={q}
+          onChange={e => {
+            setQ(e.target.value);
+            setPage(1);
+          }}
+        />
+        <label>
+          <span>Inscripción</span>
+          <select
+            value={status}
+            onChange={e => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="active">Activa</option>
+            <option value="removed">Retirada</option>
+          </select>
+        </label>
+      </div>
+      <Resource state={state}>
+        {d => (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Alumno</th>
+                  <th>Matrícula</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.items.map(m => (
+                  <tr key={m.student.id}>
+                    <td>
+                      {m.student.name}
+                      <span className="meta">{m.student.email}</span>
+                    </td>
+                    <td>{m.student.studentNumber ?? 'Sin matrícula'}</td>
+                    <td>
+                      {active && (
+                        <Action
+                          run={async () => {
+                            if (m.status === 'active') {
+                              if (!confirm('¿Retirar al alumno? Sus entregas se conservarán.')) return;
+                              await api.delete(`/classes/${id}/members/${m.student.id}`);
+                            } else {
+                              await api.post(`/classes/${id}/members`, { studentId: m.student.id });
+                            }
+                            refresh(x => x + 1);
+                          }}
+                        >
+                          {m.status === 'active' ? 'Retirar' : 'Reinscribir'}
+                        </Action>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!d.items.length && <p className="info">No hay alumnos con estos filtros.</p>}
+          </div>
+        )}
+      </Resource>
+      <Pager page={page} setPage={setPage} data={state.data} />
+    </>
+  );
 }
-function localTime(value?:string|null){if(!value)return '';const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
-function Members({id,active}:{id:string;active:boolean}){
- const [rev,refresh]=useState(0),[q,setQ]=useState(''),[status,setStatus]=useState('active'),[page,setPage]=useState(1);const state=useResource<Page<Member>>(`/classes/${id}/members${query({q,status,page:String(page)})}`,rev);
- return <><h2>Estudiantes asignados</h2>{active&&<SubmitForm onSave={async f=>{await api.post(`/classes/${id}/members`,{email:text(f,'email')});refresh(x=>x+1);}}><Field label="Correo de estudiante verificado" name="email" type="email" required/><button>Inscribir o reinscribir</button></SubmitForm>}<div className="filterbar"><Field label="Buscar nombre, correo o matrícula exacta" value={q} onChange={e=>{setQ(e.target.value);setPage(1);}}/><label>Inscripción<select value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}><option value="active">Activa</option><option value="removed">Retirada</option></select></label></div><Resource state={state}>{d=><div className="table-wrap"><table><thead><tr><th>Estudiante</th><th>Matrícula</th><th>Acción</th></tr></thead><tbody>{d.items.map(m=><tr key={m.student.id}><td>{m.student.name}<span className="meta">{m.student.email}</span></td><td>{m.student.studentNumber??'Sin matrícula'}</td><td>{active&&<Action run={async()=>{if(m.status==='active'){if(!confirm('¿Retirar al estudiante? Sus entregas se conservarán.'))return;await api.delete(`/classes/${id}/members/${m.student.id}`);}else await api.post(`/classes/${id}/members`,{studentId:m.student.id});refresh(x=>x+1);}}>{m.status==='active'?'Retirar':'Reinscribir'}</Action>}</td></tr>)}</tbody></table>{!d.items.length&&<p className="info">No hay estudiantes con estos filtros.</p>}</div>}</Resource><Pager page={page} setPage={setPage} data={state.data}/></>;
-}
-type GroupProgress={student:{id:string;name:string;studentNumber:string|null};completionPercent:number;accreditationPercent:number};
-function Progress({id,user,manager,active}:{id:string;user:User;manager:boolean;active:boolean}){
- const [student,setStudent]=useState(manager?'':user.id),[page,setPage]=useState(1),[status,setStatus]=useState('active');
- const group=useResource<Page<GroupProgress>>(manager?`/classes/${id}/progress?status=${status}&page=${page}`:null);
- const roadmap=useResource<Roadmap>(student?`/classes/${id}/progress/${student}`:null);
- return <><h2>Roadmap académico</h2>{manager&&<><label>Inscripciones<select value={status} onChange={e=>{setStatus(e.target.value);setPage(1);setStudent('');}}><option value="active">Activas</option><option value="removed">Retiradas</option></select></label><Resource state={group}>{d=><div className="activity-list">{d.items.map(p=><button className="activity-row" key={p.student.id} onClick={()=>setStudent(p.student.id)}><span className="grow">{p.student.name} · {p.student.studentNumber??'Sin matrícula'}</span><span>Entregado {p.completionPercent}% · Acreditado {p.accreditationPercent}%</span></button>)}{!d.items.length&&<p className="info">No hay estudiantes en esta lista.</p>}</div>}</Resource><Pager page={page} setPage={setPage} data={group.data}/></>}
- <Resource state={roadmap}>{r=><><div className="section-heading"><h2>{r.student.name}</h2><Action className="primary" run={async()=>{const blob=await api.downloadProgress(id,student);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='reporte-de-avance-ethicode.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Descargar reporte de avance</Action></div><p>{r.requiredTotal?`Entregado: ${r.completionPercent}% · Acreditado: ${r.accreditationPercent}%`:'Sin actividades obligatorias aún'}</p>{r.modules.map(m=><section key={m.id}><h3>{m.title}</h3><div className="roadmap">{m.items.map(item=><div className={`roadmap-row ${item.countsTowardProgress?'':'historical'}`} key={item.assignmentId}><span className="grow"><strong>{item.title}</strong><span className="meta">{item.required?'Obligatoria':'Opcional'}{item.archived?' · Archivada':''} · {date(item.lastActivityAt)}</span></span><span>{labels[item.status]}{item.score!==null?` · ${item.score}/100`:''}</span></div>)}</div></section>)}<Badges key={student} id={id} student={student} manager={manager} active={active&&r.student.enrollmentStatus==='active'}/></>}</Resource></>;
-}
-function Badges({id,student,manager,active}:{id:string;student:string;manager:boolean;active:boolean}){
- const [rev,refresh]=useState(0),[page,setPage]=useState(1);const badges=useResource<Page<Badge>>(`/classes/${id}/badges?status=active&pageSize=100`,rev);const awards=useResource<Page<Award>>(`/classes/${id}/awards${query({studentId:manager?student:undefined,includeRevoked:manager?'true':undefined,page:String(page)})}`,rev);
- return <><h2>Insignias</h2>{manager&&active&&<><details><summary>Crear insignia para la clase</summary><SubmitForm onSave={async f=>{await api.post(`/classes/${id}/badges`,{name:text(f,'name'),description:text(f,'description'),iconKey:text(f,'iconKey')});refresh(x=>x+1);}}><Field label="Nombre" name="name" required maxLength={200}/><Field label="Descripción" name="description" required maxLength={2000}/><label>Icono<select name="iconKey"><option value="book">Libro</option><option value="shield">Escudo</option><option value="star">Estrella</option><option value="code">Código</option><option value="trophy">Trofeo</option></select></label><button>Crear insignia</button></SubmitForm></details><SubmitForm onSave={async f=>{await api.post(`/badges/${text(f,'badgeId')}/awards`,{studentId:student,reason:text(f,'reason')});refresh(x=>x+1);}}><label>Insignia<select name="badgeId" required><option value="">Selecciona</option>{badges.data?.items.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label><Field label="Motivo del reconocimiento" name="reason" required maxLength={2000}/><button>Otorgar insignia al estudiante</button></SubmitForm><details><summary>Administrar insignias de la clase</summary>{badges.data?.items.map(b=><div className="activity-row" key={b.id}><span className="grow">{b.name}</span><Action run={async()=>{if(!confirm('¿Archivar esta insignia? Se conservarán los reconocimientos otorgados.'))return;await api.delete(`/badges/${b.id}`);refresh(x=>x+1);}}>Archivar</Action></div>)}</details></>}
- <Resource state={awards}>{d=><div className="badges">{!d.items.length&&<p>Aún no hay insignias otorgadas.</p>}{d.items.map(a=><article className="badge" key={a.id}><h3>{a.badge.name}</h3><p>{a.reason}</p><p>{date(a.awardedAt)}{a.revokedAt?' · Revocada':''}</p>{manager&&active&&!a.revokedAt&&<Action run={async()=>{if(!confirm('¿Revocar este reconocimiento?'))return;await api.delete(`/awards/${a.id}`);refresh(x=>x+1);}}>Revocar</Action>}</article>)}</div>}</Resource><Pager page={page} setPage={setPage} data={awards.data}/></>;
+
+type GroupProgress = {
+  student: { id: string; name: string; studentNumber: string | null };
+  completionPercent: number;
+  accreditationPercent: number;
+};
+
+function Progress({ id, user, manager }: { id: string; user: User; manager: boolean }) {
+  const [student, setStudent] = useState(manager ? '' : user.id);
+  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState('active');
+  const group = useResource<Page<GroupProgress>>(manager ? `/classes/${id}/progress?status=${status}&page=${page}` : null);
+  const roadmap = useResource<Roadmap>(student ? `/classes/${id}/progress/${student}` : null);
+
+  return (
+    <>
+      <h2>Avance en la clase</h2>
+      {manager && (
+        <>
+          <label>
+            <span>Inscripciones</span>
+            <select
+              value={status}
+              onChange={e => {
+                setStatus(e.target.value);
+                setPage(1);
+                setStudent('');
+              }}
+            >
+              <option value="active">Activas</option>
+              <option value="removed">Retiradas</option>
+            </select>
+          </label>
+          <Resource state={group}>
+            {d => (
+              <div className="activity-list">
+                {d.items.map(p => (
+                  <button
+                    type="button"
+                    className="activity-row"
+                    key={p.student.id}
+                    onClick={() => setStudent(p.student.id)}
+                  >
+                    <span className="grow">
+                      {p.student.name} · {p.student.studentNumber ?? 'Sin matrícula'}
+                    </span>
+                    <span>
+                      Entregado {p.completionPercent}% · Acreditado {p.accreditationPercent}%
+                    </span>
+                  </button>
+                ))}
+                {!d.items.length && <p className="info">No hay alumnos en esta lista.</p>}
+              </div>
+            )}
+          </Resource>
+          <Pager page={page} setPage={setPage} data={group.data} />
+        </>
+      )}
+
+      <Resource state={roadmap}>
+        {r => (
+          <>
+            <div className="section-heading">
+              <h2>{r.student.name}</h2>
+              <Action
+                className="primary"
+                run={async () => {
+                  const blob = await api.downloadProgress(id, student);
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'reporte-de-avance-ethicode.pdf';
+                  a.click();
+                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }}
+              >
+                Descargar reporte de avance
+              </Action>
+            </div>
+            <p>
+              {r.requiredTotal
+                ? `Entregado: ${r.completionPercent}% · Acreditado: ${r.accreditationPercent}%`
+                : 'Sin actividades obligatorias aún'}
+            </p>
+            {r.modules.map(m => (
+              <section key={m.id}>
+                <h3>{m.title}</h3>
+                <div className="roadmap">
+                  {m.items.map(item => (
+                    <div
+                      className={`roadmap-row ${item.countsTowardProgress ? '' : 'historical'}`}
+                      key={item.assignmentId}
+                    >
+                      <span className="grow">
+                        <strong>{item.title}</strong>
+                        <span className="meta">
+                          {item.required ? 'Obligatoria' : 'Opcional'}
+                          {item.archived ? ' · Archivada' : ''} · {date(item.lastActivityAt)}
+                        </span>
+                      </span>
+                      <span>
+                        {labels[item.status]}
+                        {item.score !== null ? ` · ${item.score}/100` : ''}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </>
+        )}
+      </Resource>
+    </>
+  );
 }

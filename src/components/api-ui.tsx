@@ -288,10 +288,11 @@ export function Pager({ page, setPage, data }: { page: number; setPage: (n: numb
 }
 
 export const labels: Record<string, string> = {
-  student: 'Estudiante',
-  teacher: 'Profesor',
+  student: 'Alumno',
+  teacher: 'Maestro',
   admin: 'Administrador',
   lesson: 'Lectura',
+  announcement: 'Anuncio',
   quiz: 'Cuestionario',
   exercise: 'Ejercicio',
   pending: 'Pendiente',

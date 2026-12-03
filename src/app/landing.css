@@ -565,6 +565,260 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px;
+  border: 1px solid #738094;
+  border-radius: 10px;
+  background: var(--white);
+  cursor: pointer;
+}
+
+.role-card:hover {
+  background: #f5f8fd;
+  border-color: var(--blue);
+}
+
+.role-card.selected {
+  background: #edf3ff;
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.role-card input[type='radio'] {
+  width: 18px;
+  min-height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+}
+
+.role-card svg {
+  color: var(--blue);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.role-card strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.role-card .meta {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #464e59;
+}
+
+/* Google Forms style ActivityBuilder & ActivityPlayer */
+.builder-form {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 26px;
+  display: grid;
+  gap: 18px;
+}
+
+.builder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.builder-kind-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.builder-questions,
+.builder-links {
+  display: grid;
+  gap: 14px;
+}
+
+.builder-locked {
+  display: grid;
+  gap: 18px;
+}
+
+.builder-link-row {
+  align-items: end;
+}
+
+.question-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--canvas);
+  display: grid;
+  gap: 14px;
+}
+
+.question-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.inline-select {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.inline-select select {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.builder-code-block {
+  display: grid;
+  gap: 12px;
+}
+
+.mono-textarea {
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.builder-options {
+  display: grid;
+  gap: 10px;
+}
+
+.builder-options legend {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.builder-option-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.builder-option-row input[type='radio'] {
+  width: 18px;
+  min-height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+}
+
+.builder-option-row input[type='text'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-player {
+  display: grid;
+  gap: 20px;
+}
+
+.quiz-step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.snippet-box {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.code-line-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 28px;
+}
+
+.code-line-row span {
+  font: 13px monospace;
+  color: #afc0d8;
+  min-width: 24px;
+  text-align: right;
+  user-select: none;
+}
+
+.code-line-row code {
+  white-space: pre;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.quiz-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.announcement-links {
+  margin: 22px 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.announcement-links ul {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.announcement-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.verify-ok {
+  background: #e7f4ed;
+  color: #1f5c3d;
+  border: 1px solid #b4dec7;
+}
+
+/* Role selector in registration */
+.role-selector {
+  display: grid;
+  gap: 10px;
+}
+
+.role-selector legend {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.role-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.role-card {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
   border: 1px solid #9ba7b8;
   border-radius: 10px;
   background: var(--white);

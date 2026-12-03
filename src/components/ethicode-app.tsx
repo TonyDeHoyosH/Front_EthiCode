@@ -5,9 +5,7 @@ import {
   BookOpen,
   LayoutDashboard,
   Users,
-  Library,
   Scale,
-  ShieldCheck,
   Menu,
   X,
   Settings,
@@ -19,13 +17,12 @@ import type { Dashboard, User } from '../lib/types';
 import { Action, Failure, Resource, date, labels, useResource } from '../components/api-ui';
 import { Auth, ConsentNotice, PrivacyPolicyView } from '../components/auth';
 import { Classes, Classroom } from '../components/classroom';
-import { ActivityView } from '../components/activity';
-import { Contents } from '../components/content-editor';
-import { Admin, Norms, Profile } from '../components/account';
+import { ActivityPlayer } from '../components/activity-player';
+import { Norms, Profile } from '../components/account';
 import { Landing } from '../components/landing';
-import EthiGuide from '../components/ethi-guide';
+import EthiGuide, { type EthiHintPayload } from '../components/ethi-guide';
 
-type View = 'landing' | 'access' | 'norms' | 'privacy' | 'home' | 'classes' | 'class' | 'activity' | 'content' | 'admin';
+type View = 'landing' | 'access' | 'norms' | 'privacy' | 'home' | 'classes' | 'class' | 'activity';
 
 export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
   const isSpecialAuth = authMode !== 'login';
@@ -35,14 +32,14 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
   const [retry, setRetry] = useState(0);
   const [view, setView] = useState<View>(isSpecialAuth ? 'access' : 'landing');
   const [authTargetMode, setAuthTargetMode] = useState<string>(authMode);
-  const hadSessionRef = useRef(false);
   const [classId, setClassId] = useState('');
   const [activityId, setActivityId] = useState('');
   const [mobile, setMobile] = useState(false);
   const [profile, setProfile] = useState(false);
-  const [hint, setHint] = useState<string>();
+  const [customHint, setCustomHint] = useState<EthiHintPayload | null>(null);
   const [notice, setNotice] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
+  const hadSessionRef = useRef(false);
 
   function clear() {
     hadSessionRef.current = false;
@@ -52,7 +49,7 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
     setProfile(false);
     setClassId('');
     setActivityId('');
-    setHint(undefined);
+    setCustomHint(null);
   }
 
   useEffect(() => {
@@ -97,7 +94,7 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
     setView(next);
     setMobile(false);
     setProfile(false);
-    setHint(undefined);
+    setCustomHint(null);
     window.scrollTo({ top: 0 });
   }
 
@@ -237,13 +234,10 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
     );
   }
 
-  const manager = user.role !== 'student';
   const nav = [
     { id: 'home', name: 'Inicio', icon: LayoutDashboard },
     { id: 'classes', name: 'Mis clases', icon: Users },
-    ...(manager ? [{ id: 'content', name: 'Mi contenido', icon: Library }] : []),
-    { id: 'norms', name: 'Normativas', icon: Scale },
-    ...(user.role === 'admin' ? [{ id: 'admin', name: 'Administración', icon: ShieldCheck }] : [])
+    { id: 'norms', name: 'Normativas', icon: Scale }
   ];
 
   return (
@@ -352,10 +346,20 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
               {view === 'classes' && <Classes user={user} onOpen={openClass} />}
               {view === 'class' && <Classroom key={classId} id={classId} user={user} onActivity={openActivity} />}
               {view === 'activity' && (
-                <ActivityView key={activityId} id={activityId} user={user} onClass={openClass} onHint={setHint} />
+                <ActivityPlayer
+                  key={activityId}
+                  activityId={activityId}
+                  user={user}
+                  onBack={() => (classId ? go('class') : go('classes'))}
+                  onAskHelp={(questionId, hintText) =>
+                    setCustomHint(prev => ({
+                      questionId,
+                      text: hintText,
+                      trigger: (prev?.trigger ?? 0) + 1
+                    }))
+                  }
+                />
               )}
-              {manager && view === 'content' && <Contents user={user} />}
-              {user.role === 'admin' && view === 'admin' && <Admin user={user} />}
             </>
           )}
           <footer>ETHI-CODE · Aprendizaje ético en ingeniería de software</footer>
@@ -366,7 +370,7 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
         userId={user.id}
         role={user.role}
         enabled={ready && view !== 'access' && !profile}
-        activityKey={hint}
+        customHint={customHint}
       />
       <dialog ref={dialog} className="account-dialog" onCancel={() => setProfile(false)} onClose={() => setProfile(false)}>
         <button
@@ -405,7 +409,7 @@ function Home({
             Hola, {user.name.split(' ')[0]}.{' '}
             {user.role === 'student'
               ? 'Continúa donde lo dejaste. Cada decisión cuenta.'
-              : 'Organiza tus clases y acompaña cada avance.'}
+              : 'Crea tus clases y publica cuestionarios o anuncios para tus alumnos.'}
           </p>
         </div>
       </div>
@@ -420,8 +424,8 @@ function Home({
                     : 'El aprendizaje también se acompaña.'}
                 </h2>
                 <p>
-                  {d.activeClasses} {d.activeClasses === 1 ? 'clase activa' : 'clases activas'}. Revisa tus actividades
-                  y decisiones sobre privacidad.
+                  {d.activeClasses} {d.activeClasses === 1 ? 'clase activa' : 'clases activas'}. Revisa tus clases y
+                  actividades disponibles.
                 </p>
                 <button
                   type="button"
@@ -452,45 +456,8 @@ function Home({
                 </div>
               ))}
               {!d.upcoming.length && (
-                <p className="info">No hay actividades próximas. Consulta tus clases para ver el historial.</p>
+                <p className="info">No hay actividades próximas. Entra a Mis clases para ver tus tareas.</p>
               )}
-            </div>
-            {user.role !== 'student' && (
-              <>
-                <h2 className="section-heading">Entregas por revisar</h2>
-                <div className="activity-list">
-                  {d.pendingReviews.map(r => (
-                    <button
-                      type="button"
-                      className="activity-row"
-                      key={r.attemptId}
-                      onClick={() => onActivity(r.assignmentId)}
-                    >
-                      <span className="grow">
-                        <strong>{r.title}</strong>
-                        <span className="meta">
-                          {r.studentName} · {date(r.submittedAt)}
-                        </span>
-                      </span>
-                      <span>{r.reviewRequested ? 'Revisión solicitada' : 'Por calificar'}</span>
-                    </button>
-                  ))}
-                  {!d.pendingReviews.length && <p className="info">No hay entregas pendientes de revisión.</p>}
-                </div>
-              </>
-            )}
-            <h2 className="section-heading">Reconocimientos recientes</h2>
-            <div className="badges">
-              {d.recentAwards.map(a => (
-                <article className="badge" key={a.awardId}>
-                  <h3>{a.badgeName}</h3>
-                  <p>{date(a.awardedAt)}</p>
-                  <button type="button" onClick={() => onClass(a.classId)}>
-                    Ver clase
-                  </button>
-                </article>
-              ))}
-              {!d.recentAwards.length && <p>Aquí aparecerán las insignias otorgadas.</p>}
             </div>
           </>
         )}
