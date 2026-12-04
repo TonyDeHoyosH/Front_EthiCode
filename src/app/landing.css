@@ -54,7 +54,7 @@
 }
 
 .public-inst {
-  font-size: 13px;
+  font-size:0.8125rem;
   color: #535c6b;
   font-weight: 500;
 }
@@ -103,7 +103,7 @@
   gap: 16px;
   flex-wrap: wrap;
   color: #535c6b;
-  font-size: 13px;
+  font-size:0.8125rem;
 }
 
 .public-footer-links {
@@ -114,7 +114,7 @@
 }
 
 .public-footer-links .text-button {
-  font-size: 13px;
+  font-size:0.8125rem;
   min-height: 44px;
 }
 
@@ -141,7 +141,7 @@
 }
 
 .landing-lead {
-  font-size: 17px;
+  font-size:1.0625rem;
   line-height: 1.7;
   color: #464e59;
   max-width: 58ch;
@@ -157,7 +157,7 @@
 
 .landing-note {
   margin-top: 18px;
-  font-size: 14px;
+  font-size:0.875rem;
   color: #535c6b;
   max-width: 58ch;
 }
@@ -198,7 +198,7 @@
   padding: 14px 18px;
   background: #102648;
   color: #e4edfa;
-  font-size: 13px;
+  font-size:0.8125rem;
   font-weight: 600;
 }
 
@@ -209,7 +209,7 @@
 }
 
 .preview-badge {
-  font-size: 12px;
+  font-size:0.75rem;
   padding: 3px 9px;
   border-radius: 6px;
   background: rgba(238, 193, 47, 0.18);
@@ -223,7 +223,7 @@
   padding: 18px;
   background: #132845;
   color: #e4edfa;
-  font-size: 13px;
+  font-size:0.8125rem;
   line-height: 1.85;
   overflow-x: auto;
 }
@@ -246,13 +246,13 @@
 
 .preview-feedback strong {
   display: block;
-  font-size: 14px;
+  font-size:0.875rem;
   color: var(--deep);
   margin-bottom: 4px;
 }
 
 .preview-feedback p {
-  font-size: 14px;
+  font-size:0.875rem;
   line-height: 1.6;
   color: #243b5a;
 }
@@ -270,7 +270,7 @@
 }
 
 .landing-section-head p {
-  font-size: 16px;
+  font-size:1rem;
   color: #464e59;
 }
 
@@ -309,13 +309,13 @@
 }
 
 .pillar-body h3 {
-  font-size: 18px;
+  font-size:1.125rem;
   color: var(--ink);
   margin-bottom: 6px;
 }
 
 .pillar-body p {
-  font-size: 15px;
+  font-size:0.9375rem;
   line-height: 1.65;
   color: #464e59;
   max-width: 68ch;
@@ -339,7 +339,7 @@
 }
 
 .landing-norms-copy p {
-  font-size: 15px;
+  font-size:0.9375rem;
   color: #464e59;
   margin-bottom: 22px;
   max-width: 52ch;
@@ -362,14 +362,14 @@
 
 .landing-norms-list strong {
   display: block;
-  font-size: 15px;
+  font-size:0.9375rem;
   color: var(--deep);
   margin-bottom: 4px;
 }
 
 .landing-norms-list span {
   display: block;
-  font-size: 14px;
+  font-size:0.875rem;
   color: #464e59;
   line-height: 1.55;
 }
@@ -406,7 +406,7 @@
 
 .landing-closing p {
   color: #e6effb;
-  font-size: 15px;
+  font-size:0.9375rem;
   max-width: 60ch;
   margin-bottom: 22px;
 }
@@ -432,7 +432,7 @@
 }
 
 .legal-consent-heading {
-  font-size: 13px;
+  font-size:0.8125rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -451,7 +451,7 @@
 
 .legal-document summary {
   padding: 14px 16px;
-  font-size: 14px;
+  font-size:0.875rem;
   font-weight: 600;
   justify-content: space-between;
   gap: 12px;
@@ -466,7 +466,7 @@
   max-height: 260px;
   overflow: auto;
   padding: 16px;
-  font-size: 13px;
+  font-size:0.8125rem;
   color: #2c3440;
 }
 
@@ -479,7 +479,7 @@
 }
 
 .optional-prefs legend {
-  font-size: 13px;
+  font-size:0.8125rem;
   margin-bottom: 0;
   padding: 0 6px;
   color: #464e59;
@@ -505,7 +505,7 @@
 
 .privacy-page .legal-document .plain-text {
   max-height: none;
-  font-size: 14px;
+  font-size:0.875rem;
 }
 
 .privacy-actions {
@@ -535,7 +535,7 @@
 }
 
 .field-error {
-  font-size: 13px;
+  font-size:0.8125rem;
   color: #a52b2b;
   font-weight: 500;
 }
@@ -547,7 +547,7 @@
 }
 
 .role-selector legend {
-  font-size: 14px;
+  font-size:0.875rem;
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 6px;
@@ -598,12 +598,12 @@
 
 .role-card strong {
   display: block;
-  font-size: 14px;
+  font-size:0.875rem;
   color: var(--ink);
 }
 
 .role-card .meta {
-  font-size: 12px;
+  font-size:0.75rem;
   line-height: 1.45;
   color: #464e59;
 }
@@ -674,7 +674,7 @@
 .inline-select select {
   min-height: 38px;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size:0.8125rem;
 }
 
 .builder-code-block {
@@ -684,7 +684,7 @@
 
 .mono-textarea {
   font-family: monospace;
-  font-size: 13px;
+  font-size:0.8125rem;
 }
 
 .builder-options {
@@ -693,7 +693,7 @@
 }
 
 .builder-options legend {
-  font-size: 14px;
+  font-size:0.875rem;
   font-weight: 600;
   margin-bottom: 6px;
 }
@@ -719,6 +719,7 @@
 .activity-player {
   display: grid;
   gap: 20px;
+  padding-bottom: 88px;
 }
 
 .quiz-step-header {
@@ -753,7 +754,7 @@
 
 .code-line-row code {
   white-space: pre;
-  font-size: 13px;
+  font-size:0.8125rem;
   line-height: 1.7;
 }
 
@@ -801,7 +802,7 @@
 }
 
 .role-selector legend {
-  font-size: 14px;
+  font-size:0.875rem;
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 6px;
@@ -853,12 +854,12 @@
 
 .role-card strong {
   display: block;
-  font-size: 14px;
+  font-size:0.875rem;
   color: var(--ink);
 }
 
 .role-card .meta {
-  font-size: 12px;
+  font-size:0.75rem;
   line-height: 1.45;
   color: #464e59;
 }

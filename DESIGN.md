@@ -118,3 +118,7 @@ ETHI assistance uses the original mascot, compact explanatory copy and visible c
 - Do keep long code and tables contained on narrow screens.
 - Don't treat this extraction as proof of rendered contrast, layout or keyboard compliance.
 - Don't introduce decorative shaders or scroll effects into the working classroom.
+
+## Visualización y accesibilidad del aula
+La navegación izquierda incluye opciones de texto 100–200 %, contraste reforzado, espaciado, movimiento reducido y subrayado de enlaces. Se guardan exclusivamente en localStorage, con aviso si no es posible persistirlas. El panel usa dialog nativo para Escape y retorno de foco; no desmonta el cuestionario. La tipografía usa rem. El inicio agrupa continuación y resumen de datos reales del dashboard. En móvil las columnas se apilan y el menú se despliega en el flujo, sin controles invisibles enfocables. Los estados conservan texto además de color.
+Estas decisiones no constituyen una certificación WCAG. No hay reproductores audiovisuales integrados en las vistas actuales; los recursos externos requieren comprobar sus subtítulos/transcripciones. El almacenamiento académico y los documentos legales publicados dependen del backend.

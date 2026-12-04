@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink, HelpCircle } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import type { ActivityDetail, AttemptResult, CheckAnswerResult, Page, StudentResultSummary, User } from '../lib/types';
@@ -25,6 +25,8 @@ export function ActivityPlayer({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const submitKey = useRef<string>('');
+  const questionFocus = useRef<HTMLFieldSetElement>(null);
+  useEffect(() => { questionFocus.current?.focus(); }, [index]);
 
   const state = useResource<ActivityDetail>(`/activities/${activityId}`, rev);
   const isTeacher = user.role !== 'student';
@@ -253,7 +255,7 @@ export function ActivityPlayer({
             setError(new Error(`Responde la pregunta ${unanswered + 1} antes de finalizar.`));
             return;
           }
-          if (!confirm('¿Enviar tus respuestas definitivas?')) return;
+          if (!confirm('¿Enviar tus respuestas definitivas? Selecciona Cancelar para revisarlas o modificarlas con Atrás.')) return;
           setBusy(true);
           submitKey.current ||= crypto.randomUUID();
           try {
@@ -287,7 +289,7 @@ export function ActivityPlayer({
             <div className="answer-panel">
               <div className="quiz-step-header">
                 <h1 id="activity-title">{activity.title}</h1>
-                <span className="status">
+                <span className="status" role="status" aria-live="polite">
                   Pregunta {index + 1} de {questions.length}
                 </span>
               </div>
@@ -309,7 +311,7 @@ export function ActivityPlayer({
                 </div>
               )}
 
-              <fieldset className="question-block">
+              <fieldset className="question-block" ref={questionFocus} tabIndex={-1}>
                 <legend>{current.prompt}</legend>
                 {current.options.map(opt => (
                   <label
@@ -378,7 +380,7 @@ export function ActivityPlayer({
                     disabled={busy}
                     onClick={handleNextOrSubmit}
                   >
-                    {isLast ? 'Finalizar y seguir' : 'Seguir'}{' '}
+                    {isLast ? 'Revisar y finalizar' : 'Seguir'}{' '}
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </div>

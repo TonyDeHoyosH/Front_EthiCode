@@ -1,0 +1,75 @@
+/* EthiCode classroom: accessible reading preferences and responsive working surfaces. */
+:root { --blue:#1854af; --deep:#103d82; --yellow:#eec12f; --ink:#1a1a1a; --muted:#505b6b; --radius:16px; }
+body { font-size:1rem; }
+button,input,select,textarea { font-size:1rem; }
+button { white-space:normal; overflow-wrap:anywhere; }
+button svg { flex-shrink:0; }
+a { text-underline-offset:.2em; }
+:focus-visible { outline:3px solid #103d82; outline-offset:4px; }
+.primary:focus-visible,.continue-panel :focus-visible { outline-color:#eec12f; box-shadow:0 0 0 6px #103d82; }
+main:focus { outline:none; }
+.live-app { background:#e9e9e9; min-height:100dvh; }
+.live-app .shell { padding:16px; }
+.live-app .topbar { border-radius:16px; padding:18px 24px; flex-wrap:wrap; }
+.live-app main { background:#f6f7f9; border-radius:20px; margin-top:16px; padding:28px; padding-bottom:32px; }
+.live-app .sidebar { overflow-y:auto; }
+.live-app .sidebar nav button { text-align:left; }
+.location-label { color:var(--muted); font-size:.875rem; margin:0 0 24px; }
+.dashboard-overview { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:24px; }
+.learning-summary { padding:28px; background:white; border:1px solid var(--line); border-radius:16px; }
+.learning-summary h2 { font-size:1.25rem; }
+.learning-summary dl { display:flex; flex-wrap:wrap; gap:24px; margin:24px 0; }
+.learning-summary dt { font-size:.875rem; color:var(--muted); }
+.learning-summary dd { margin:0; font-size:2.5rem; font-weight:600; color:var(--deep); }
+.learning-summary p { margin-bottom:20px; }
+.display-trigger { text-align:left; justify-content:flex-start; margin:16px 0; gap:10px; color:var(--deep); }
+.display-dialog { position:fixed; inset:0; margin:auto; width:min(680px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; border:1px solid #a0aabb; border-radius:20px; padding:28px; color:var(--ink); background:white; }
+.display-dialog::backdrop { background:#10264899; }
+.display-dialog .section-heading { margin:0 0 20px; align-items:flex-start; }
+.display-dialog h2 { font-size:1.5rem; }
+.display-dialog p { line-height:1.7; }
+.display-size { margin:24px 0; }
+.display-size button[aria-pressed=true] { background:var(--blue); color:white; border-color:var(--blue); }
+.display-toggle { display:flex; flex-direction:row; gap:16px; align-items:flex-start; padding:18px 0; border-top:1px solid var(--line); cursor:pointer; }
+.display-toggle input { width:22px; height:22px; min-height:22px; flex:none; accent-color:var(--blue); margin-top:3px; }
+.display-toggle strong { display:block; }
+.display-dialog details { margin:20px 0; }
+.display-dialog summary { padding:14px 0; text-decoration:underline; }
+.display-dialog details p { padding:0 0 16px; }
+html[data-spacing=true] body { letter-spacing:.08em; word-spacing:.12em; }
+html[data-spacing=true] :is(p,label,button,a,li,span,input,textarea) { line-height:1.9!important; }
+html[data-links=true] a { text-decoration:underline!important; text-decoration-thickness:2px; }
+html[data-motion=true] *,html[data-motion=true] *::before,html[data-motion=true] *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+html[data-contrast=true] { --muted:#1a1a1a; --line:#596374; }
+html[data-contrast=true] :is(.meta,.location-label,.sidebar nav button,.info,.status) { color:#1a1a1a; }
+html[data-contrast=true] :is(input,textarea,select,button,.reading,.answer-panel,.learning-summary) { border-color:#596374; }
+html[data-contrast=true] .continue-panel { background:#103d82; }
+html[data-large-text=true] :is(.dashboard-overview,.home-grid,.class-grid,.form-grid,.exercise-layout,.access-layout) { grid-template-columns:minmax(0,1fr); }
+html[data-large-text=true] :is(.page-heading,.section-heading,.quiz-step-header,.quiz-actions-bar,.class-toolbar) { flex-wrap:wrap; }
+html[data-large-text=true] .sidebar { width:18rem; }
+html[data-large-text=true] .shell { margin-left:18rem; }
+html[data-large-text=true] .ethi-note { display:none; }
+.status { white-space:normal; }
+:is(.public-nav,.public-topbar-inner,.public-footer-inner,.class-foot,footer) { flex-wrap:wrap; }
+:is(.display-dialog,.live-app main,.public-main) { overflow-wrap:anywhere; }
+.live-app .activity-row .status { display:inline-block; }
+.quiz-actions-bar { flex-wrap:wrap; gap:16px; }
+.ethi-guide { position:sticky; bottom:12px; display:flex; justify-content:flex-end; margin:20px 24px; pointer-events:none; }
+.ethi-guide>* { pointer-events:auto; }
+@media(max-width:1100px) { .dashboard-overview { grid-template-columns:1fr; } }
+@media(max-width:900px) {
+ .live-app .sidebar { position:static; width:auto!important; transform:none; display:none; max-height:none; }
+ .live-app .sidebar.open { display:flex; }
+ .live-app .scrim { display:none; }
+ .live-app .shell,html[data-large-text=true] .shell { margin-left:0; }
+ .live-app .sidebar-bottom { margin-top:20px; }
+}
+@media(max-width:600px) {
+ .live-app .shell { padding:8px; }
+ .live-app main { padding:20px 14px; }
+ .display-dialog { padding:20px; }
+ .public-nav { gap:8px; }
+ .public-nav .display-trigger { margin:0; }
+ .live-app .continue-panel { padding:24px; }
+ .learning-summary { padding:24px; }
+}

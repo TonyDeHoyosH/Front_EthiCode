@@ -118,7 +118,7 @@ export function Failure({
               {d.issue}
             </p>
           ))}
-        {error.status >= 500 && error.requestId && <small>Código de soporte: {error.requestId}</small>}
+        {error.status >= 500 && error.requestId && <small> Código de soporte: {error.requestId}</small>}
       </div>
     );
   }

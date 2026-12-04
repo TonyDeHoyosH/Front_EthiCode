@@ -135,20 +135,7 @@ export default function EthiGuide({
           id="ethi-help"
           className="ethi-popover"
           aria-label={mode === 'tour' ? 'Recorrido de bienvenida' : 'Ayuda de ETHI'}
-          onKeyDown={e => {
-            if (e.key === 'Tab') {
-              const nodes = e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
-              const first = nodes[0];
-              const last = nodes[nodes.length - 1];
-              if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-              } else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-              }
-            }
-          }}
+          onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}
         >
           <button
             type="button"

@@ -12,6 +12,7 @@ import {
   GraduationCap,
   LogOut
 } from 'lucide-react';
+import { DisplayOptions } from './display-options';
 import { api, ApiError } from '../lib/api';
 import type { Dashboard, User } from '../lib/types';
 import { Action, Failure, Resource, date, labels, useResource } from '../components/api-ui';
@@ -96,6 +97,7 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
     setProfile(false);
     setCustomHint(null);
     window.scrollTo({ top: 0 });
+    requestAnimationFrame(() => document.getElementById('main')?.focus());
   }
 
   function openAuth(mode: 'login' | 'register') {
@@ -132,7 +134,7 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
               </button>
               <span className="public-inst">Universidad Politécnica de Chiapas · Ética profesional</span>
             </div>
-            <nav className="public-nav" aria-label="Navegación pública">
+            <nav className="public-nav" aria-label="Navegación pública"><DisplayOptions />
               <button
                 type="button"
                 className={view === 'norms' ? 'nav-link active' : 'nav-link'}
@@ -267,7 +269,7 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
               type="button"
               key={n.id}
               className={view === n.id || (['class', 'activity'].includes(view) && n.id === 'classes') ? 'active' : ''}
-              aria-current={view === n.id ? 'page' : undefined}
+              aria-current={view === n.id || (['class', 'activity'].includes(view) && n.id === 'classes') ? 'page' : undefined}
               onClick={() => go(n.id as View)}
             >
               <n.icon size={20} aria-hidden="true" />
@@ -275,9 +277,9 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
             </button>
           ))}
         </nav>
-        <div className="sidebar-bottom">
+        <DisplayOptions /><button type="button" className="text-button" onClick={() => go('privacy')}>Aviso de privacidad</button><div className="sidebar-bottom">
           <div className="ethi-note">
-            <img src="/brand/ethi.png" alt="ETHI" />
+            <img src="/brand/ethi.png" alt="ETHI, guía de aprendizaje ético" />
             <p>Una buena decisión empieza con una buena pregunta.</p>
           </div>
           <button type="button" className="profile-button" onClick={() => setProfile(true)}>
@@ -315,7 +317,7 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
             Cerrar sesión
           </Action>
         </header>
-        <main id="main" tabIndex={-1}>
+        <main id="main" tabIndex={-1}><p className="location-label">Aula de ética / {({home: 'Inicio', classes: 'Mis clases', class: 'Mi clase', activity: 'Actividad', norms: 'Normativas', privacy: 'Aviso de privacidad', landing: 'Inicio', access: 'Acceso'})[view]}</p>
           {!ready ? (
             <p role="status" className="info">
               Comprobando sesión…
@@ -340,6 +342,7 @@ export function EthicodeApp({ authMode = 'login' }: { authMode?: string }) {
               )}
               <ConsentNotice key={user.id} onDone={() => setNotice('Aceptación de documentos guardada.')} />
               {view === 'norms' && <Norms />}
+{view === 'privacy' && <PrivacyPolicyView onBack={() => go('home')} onRegister={() => go('home')} />}
               {view === 'home' && (
                 <Home user={user} onClass={openClass} onActivity={openActivity} onClasses={() => go('classes')} />
               )}
@@ -416,7 +419,7 @@ function Home({
       <Resource state={state}>
         {d => (
           <>
-            <section className="continue-panel">
+            <div className="dashboard-overview"><section className="continue-panel">
               <div className="continue-copy">
                 <h2>
                   {user.role === 'student'
@@ -436,8 +439,7 @@ function Home({
                 </button>
               </div>
               <BookOpen size={90} aria-hidden="true" />
-            </section>
-            <h2 className="section-heading">Actividades próximas</h2>
+            </section><aside className="learning-summary" aria-label="Resumen de aprendizaje"><h2>Tu aula, de un vistazo</h2><dl><div><dt>Clases activas</dt><dd>{d.activeClasses}</dd></div><div><dt>Actividades próximas</dt><dd>{d.upcoming.length}</dd></div></dl><p>Avanza a tu ritmo. Puedes revisar cada respuesta antes de enviar.</p><button type="button" onClick={onClasses}>Explorar mis clases</button></aside></div><h2 className="section-heading">Actividades próximas</h2>
             <div className="activity-list">
               {d.upcoming.map(a => (
                 <div className="activity-row" key={a.assignmentId}>
